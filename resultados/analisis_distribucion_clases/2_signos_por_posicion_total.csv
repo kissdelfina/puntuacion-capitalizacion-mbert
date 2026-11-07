@@ -1,0 +1,331 @@
+signo,nombre,en esquema,mapeo,inicio,final,medio,suelto,total
+",",COMMA,True,",",90,1877906,31245,14225,1923466
+.,FULL STOP,True,.,312,1458827,49309,12091,1520539
+"""",QUOTATION MARK,False,(descarta),169535,168575,768,2147,341025
+-,HYPHEN-MINUS,False,(se ignora),29929,23917,53508,50449,157803
+:,COLON,False,(descarta),46,127307,5665,2544,135562
+),RIGHT PARENTHESIS,False,(descarta),23,118219,1093,2727,122062
+(,LEFT PARENTHESIS,False,(descarta),117077,62,1273,2213,120625
+?,QUESTION MARK,True,?,363,88468,374,5501,94706
+¿,INVERTED QUESTION MARK,True,¿,84783,11,312,528,85634
+;,SEMICOLON,False,(descarta),9,49897,6982,400,57288
+%,PERCENT SIGN,False,(se ignora),8,29215,94,3978,33295
+!,EXCLAMATION MARK,False,.,88,28544,148,568,29348
+...,PUNTOS SUSPENSIVOS (3+ puntos),False,.,1082,22961,580,1843,26466
+/,SOLIDUS,False,(se ignora),140,727,22386,1847,25100
+¡,INVERTED EXCLAMATION MARK,False,(descarta),24007,27,125,142,24301
+–,EN DASH,False,(se ignora),8403,4562,506,7797,21268
+“,LEFT DOUBLE QUOTATION MARK,False,(descarta),19387,88,35,84,19594
+”,RIGHT DOUBLE QUOTATION MARK,False,(descarta),96,19152,66,70,19384
+#,NUMBER SIGN,False,(se ignora),11270,53,5233,425,16981
+',APOSTROPHE,False,(descarta),5571,6459,4640,97,16767
+&,AMPERSAND,False,(se ignora),4554,13,8139,1298,14004
+$,DOLLAR SIGN,False,(se ignora),8849,557,3808,649,13863
+»,RIGHT-POINTING DOUBLE ANGLE QUOTATION MARK,False,(descarta),147,11749,26,162,12084
+«,LEFT-POINTING DOUBLE ANGLE QUOTATION MARK,False,(descarta),11521,1,15,127,11664
+@,COMMERCIAL AT,False,(se ignora),9048,8,470,31,9557
+_,LOW LINE,False,(se ignora),45,94,9238,115,9492
+|,VERTICAL LINE,False,(se ignora),9,7475,202,114,7800
+],RIGHT SQUARE BRACKET,False,(descarta),6,5429,1369,337,7141
+[,LEFT SQUARE BRACKET,False,(descarta),5362,7,1440,292,7101
+,U+0096,False,(se ignora),4586,1958,112,190,6846
+—,EM DASH,False,(se ignora),1333,1123,716,1723,4895
+♫,BEAMED EIGHTH NOTES,False,(se ignora),131,147,0,3384,3662
+°,DEGREE SIGN,False,(se ignora),176,2183,725,30,3114
+…,HORIZONTAL ELLIPSIS,False,.,120,1735,147,353,2355
++,PLUS SIGN,False,(se ignora),339,632,335,432,1738
+’,RIGHT SINGLE QUOTATION MARK,False,(descarta),24,1000,642,2,1668
+*,ASTERISK,False,(se ignora),305,365,118,817,1605
+,U+0092,False,(se ignora),69,717,688,8,1482
+‘,LEFT SINGLE QUOTATION MARK,False,(descarta),1239,20,7,0,1266
+..,DOS PUNTOS SEGUIDOS,False,(se ignora),107,836,86,130,1159
+―,HORIZONTAL BAR,False,(se ignora),404,392,0,46,842
+=,EQUALS SIGN,False,(se ignora),97,64,278,382,821
+,U+0097,False,(se ignora),541,143,18,36,738
+,U+0091,False,(se ignora),712,3,1,0,716
+´,ACUTE ACCENT,False,(se ignora),171,176,322,5,674
+},RIGHT CURLY BRACKET,False,(se ignora),1,71,587,12,671
+,U+0094,False,(se ignora),1,626,1,3,631
+,U+0093,False,(se ignora),623,0,1,0,624
+\,REVERSE SOLIDUS,False,(se ignora),17,2,562,38,619
+`,GRAVE ACCENT,False,(se ignora),442,5,20,5,472
+‑,NON-BREAKING HYPHEN,False,(se ignora),340,56,62,0,458
+·,MIDDLE DOT,False,(se ignora),39,11,32,274,356
+•,BULLET,False,(se ignora),19,0,2,267,288
+¬,NOT SIGN,False,(se ignora),0,3,231,0,234
+­,SOFT HYPHEN,False,(se ignora),42,44,96,20,202
+​,ZERO WIDTH SPACE,False,(se ignora),162,33,4,2,201
+€,EURO SIGN,False,(se ignora),77,33,2,87,199
+{,LEFT CURLY BRACKET,False,(se ignora),52,0,131,7,190
+♪,EIGHTH NOTE,False,(se ignora),6,8,0,155,169
+‏,RIGHT-TO-LEFT MARK,False,(se ignora),130,13,0,26,169
+─,BOX DRAWINGS LIGHT HORIZONTAL,False,(se ignora),19,20,3,118,160
+″,DOUBLE PRIME,False,(se ignora),0,149,4,0,153
+×,MULTIPLICATION SIGN,False,(se ignora),2,0,60,65,127
+>,GREATER-THAN SIGN,False,(se ignora),21,33,12,59,125
+¨,DIAERESIS,False,(se ignora),56,50,3,4,113
+,U+0095,False,(se ignora),34,7,0,52,93
+<,LESS-THAN SIGN,False,(se ignora),54,1,14,22,91
+©,COPYRIGHT SIGN,False,(se ignora),2,5,0,81,88
+‬,POP DIRECTIONAL FORMATTING,False,(se ignora),2,83,1,0,86
+�,REPLACEMENT CHARACTER,False,(se ignora),3,11,29,38,81
+‪,LEFT-TO-RIGHT EMBEDDING,False,(se ignora),73,2,1,1,77
+~,TILDE,False,(se ignora),19,12,21,21,73
+÷,DIVISION SIGN,False,(se ignora),19,3,43,0,65
+£,POUND SIGN,False,(se ignora),33,6,0,26,65
+‚,SINGLE LOW-9 QUOTATION MARK,False,(se ignora),0,61,0,2,63
+‎,LEFT-TO-RIGHT MARK,False,(se ignora),49,11,0,3,63
+♬,BEAMED SIXTEENTH NOTES,False,(se ignora),1,1,0,51,53
+^,CIRCUMFLEX ACCENT,False,(se ignora),1,1,23,17,42
+′,PRIME,False,(se ignora),0,37,4,0,41
+¥,YEN SIGN,False,(se ignora),23,5,4,2,34
+†,DAGGER,False,(se ignora),1,3,1,29,34
+،,ARABIC COMMA,False,(se ignora),0,17,0,14,31
+́,COMBINING ACUTE ACCENT,False,(se ignora),0,1,30,0,31
+−,MINUS SIGN,False,(se ignora),16,5,3,5,29
+؟,ARABIC QUESTION MARK,False,(se ignora),0,25,0,4,29
+®,REGISTERED SIGN,False,(se ignora),0,24,1,3,28
+±,PLUS-MINUS SIGN,False,(se ignora),6,0,1,17,24
+・,KATAKANA MIDDLE DOT,False,(se ignora),8,1,14,1,24
+ً,ARABIC FATHATAN,False,(se ignora),0,24,0,0,24
+া,BENGALI VOWEL SIGN AA,False,(se ignora),0,9,15,0,24
+（,FULLWIDTH LEFT PARENTHESIS,False,(se ignora),11,0,12,0,23
+）,FULLWIDTH RIGHT PARENTHESIS,False,(se ignora),0,15,8,0,23
+™,TRADE MARK SIGN,False,(se ignora),0,19,0,4,23
+→,RIGHTWARDS ARROW,False,(se ignora),1,0,3,19,23
+ّ,ARABIC SHADDA,False,(se ignora),0,5,15,0,20
+：,FULLWIDTH COLON,False,(se ignora),0,7,9,4,20
+்,TAMIL SIGN VIRAMA,False,(se ignora),0,8,10,0,18
+„,DOUBLE LOW-9 QUOTATION MARK,False,(descarta),15,0,1,0,16
+∑,N-ARY SUMMATION,False,(se ignora),7,0,0,7,14
+♥,BLACK HEART SUIT,False,(se ignora),1,6,0,7,14
+⋄,DIAMOND OPERATOR,False,(se ignora),0,1,0,12,13
+﻿,ZERO WIDTH NO-BREAK SPACE,False,(se ignora),10,2,0,1,13
+,U+0081,False,(se ignora),0,0,12,0,12
+。,IDEOGRAPHIC FULL STOP,False,(se ignora),1,8,2,0,11
+🇲,REGIONAL INDICATOR SYMBOL LETTER M,False,(se ignora),0,3,0,8,11
+ா,TAMIL VOWEL SIGN AA,False,(se ignora),0,1,9,0,10
+，,FULLWIDTH COMMA,False,(se ignora),0,0,10,0,10
+ُ,ARABIC DAMMA,False,(se ignora),0,5,5,0,10
+˚,RING ABOVE,False,(se ignora),0,7,3,0,10
+🇽,REGIONAL INDICATOR SYMBOL LETTER X,False,(se ignora),0,3,0,6,9
+≥,GREATER-THAN OR EQUAL TO,False,(se ignora),1,0,0,8,9
+￼,OBJECT REPLACEMENT CHARACTER,False,(se ignora),6,2,0,0,8
+,U+0080,False,(se ignora),3,1,0,4,8
+🇻,REGIONAL INDICATOR SYMBOL LETTER V,False,(se ignora),0,1,0,7,8
+,U+F0B7,False,(se ignora),0,0,0,8,8
+＠,FULLWIDTH COMMERCIAL AT,False,(se ignora),5,0,2,0,7
+🇪,REGIONAL INDICATOR SYMBOL LETTER E,False,(se ignora),0,1,0,6,7
+🇹,REGIONAL INDICATOR SYMBOL LETTER T,False,(se ignora),0,0,0,7,7
+ֶ,HEBREW POINT SEGOL,False,(se ignora),0,0,7,0,7
+,U+009F,False,(se ignora),3,0,0,4,7
+ְ,HEBREW POINT SHEVA,False,(se ignora),0,0,6,0,6
+℃,DEGREE CELSIUS,False,(se ignora),0,0,0,6,6
+🌱,SEEDLING,False,(se ignora),0,3,0,3,6
+√,SQUARE ROOT,False,(se ignora),4,0,2,0,6
+ে,BENGALI VOWEL SIGN E,False,(se ignora),0,1,4,0,5
+ा,DEVANAGARI VOWEL SIGN AA,False,(se ignora),0,3,2,0,5
+↑,UPWARDS ARROW,False,(se ignora),0,0,1,4,5
+●,BLACK CIRCLE,False,(se ignora),0,0,0,5,5
+‫,RIGHT-TO-LEFT EMBEDDING,False,(se ignora),5,0,0,0,5
+、,IDEOGRAPHIC COMMA,False,(se ignora),0,0,5,0,5
+ো,BENGALI VOWEL SIGN O,False,(se ignora),0,0,5,0,5
+ி,TAMIL VOWEL SIGN I,False,(se ignora),0,3,2,0,5
+്,MALAYALAM SIGN VIRAMA,False,(se ignora),0,0,5,0,5
+ิ,THAI CHARACTER SARA I,False,(se ignora),0,2,3,0,5
+্,BENGALI SIGN VIRAMA,False,(se ignora),0,0,5,0,5
+ு,TAMIL VOWEL SIGN U,False,(se ignora),0,0,4,0,4
+ั,THAI CHARACTER MAI HAN-AKAT,False,(se ignora),0,0,4,0,4
+්,SINHALA SIGN AL-LAKUNA,False,(se ignora),0,0,4,0,4
+≤,LESS-THAN OR EQUAL TO,False,(se ignora),1,0,0,3,4
+̌,COMBINING CARON,False,(se ignora),0,4,0,0,4
+̮,COMBINING BREVE BELOW,False,(se ignora),0,0,0,4,4
+😃,SMILING FACE WITH OPEN MOUTH,False,(se ignora),0,4,0,0,4
+🏿,EMOJI MODIFIER FITZPATRICK TYPE-6,False,(se ignora),2,0,0,2,4
+়,BENGALI SIGN NUKTA,False,(se ignora),0,2,2,0,4
+်,MYANMAR SIGN ASAT,False,(se ignora),0,1,3,0,4
+ַ,HEBREW POINT PATAH,False,(se ignora),0,1,3,0,4
+َ,ARABIC FATHA,False,(se ignora),0,0,4,0,4
+∴,THEREFORE,False,(se ignora),0,1,3,0,4
+～,FULLWIDTH TILDE,False,(se ignora),1,1,2,0,4
+§,SECTION SIGN,False,(se ignora),0,0,1,3,4
+🇷,REGIONAL INDICATOR SYMBOL LETTER R,False,(se ignora),0,0,0,4,4
+,U+F02D,False,(se ignora),1,1,0,2,4
+้,THAI CHARACTER MAI THO,False,(se ignora),0,0,3,0,3
+्,DEVANAGARI SIGN VIRAMA,False,(se ignora),0,0,3,0,3
+,U+F8FF,False,(se ignora),1,0,0,2,3
+₹,INDIAN RUPEE SIGN,False,(se ignora),3,0,0,0,3
+🇰,REGIONAL INDICATOR SYMBOL LETTER K,False,(se ignora),0,0,0,3,3
+🇳,REGIONAL INDICATOR SYMBOL LETTER N,False,(se ignora),0,0,0,3,3
+¸,CEDILLA,False,(se ignora),0,3,0,0,3
+️,VARIATION SELECTOR-16,False,(se ignora),1,0,0,2,3
+,U+F0AE,False,(se ignora),0,0,0,3,3
+🙏,PERSON WITH FOLDED HANDS,False,(se ignora),0,0,0,3,3
+∂,PARTIAL DIFFERENTIAL,False,(se ignora),0,0,1,2,3
+∞,INFINITY,False,(se ignora),0,1,0,2,3
+↔,LEFT RIGHT ARROW,False,(se ignora),0,0,0,3,3
+្,KHMER SIGN COENG,False,(se ignora),0,0,3,0,3
+♡,WHITE HEART SUIT,False,(se ignora),1,0,0,2,3
+∀,FOR ALL,False,(se ignora),0,0,1,2,3
+̃,COMBINING TILDE,False,(se ignora),0,1,2,0,3
+̶,COMBINING LONG STROKE OVERLAY,False,(se ignora),0,0,3,0,3
+ि,DEVANAGARI VOWEL SIGN I,False,(se ignora),0,1,2,0,3
+े,DEVANAGARI VOWEL SIGN E,False,(se ignora),0,1,2,0,3
+💞,REVOLVING HEARTS,False,(se ignora),0,0,0,3,3
+💛,YELLOW HEART,False,(se ignora),1,1,0,1,3
+่,THAI CHARACTER MAI EK,False,(se ignora),0,0,3,0,3
+ি,BENGALI VOWEL SIGN I,False,(se ignora),0,0,3,0,3
+ׁ,HEBREW POINT SHIN DOT,False,(se ignora),0,0,2,0,2
+ּ,HEBREW POINT DAGESH OR MAPIQ,False,(se ignora),0,1,1,0,2
+ി,MALAYALAM VOWEL SIGN I,False,(se ignora),0,1,1,0,2
+,U+007F,False,(se ignora),2,0,0,0,2
+▪,BLACK SMALL SQUARE,False,(se ignora),0,0,0,2,2
+◯,LARGE CIRCLE,False,(se ignora),0,0,0,2,2
+ြ,MYANMAR CONSONANT SIGN MEDIAL RA,False,(se ignora),0,0,2,0,2
+ි,SINHALA VOWEL SIGN KETTI IS-PILLA,False,(se ignora),0,0,2,0,2
+ை,TAMIL VOWEL SIGN AI,False,(se ignora),0,2,0,0,2
+ା,ORIYA VOWEL SIGN AA,False,(se ignora),0,1,1,0,2
+፣,ETHIOPIC COMMA,False,(se ignora),0,2,0,0,2
+,U+009A,False,(se ignora),0,0,2,0,2
+👏,CLAPPING HANDS SIGN,False,(se ignora),2,0,0,0,2
+ी,DEVANAGARI VOWEL SIGN II,False,(se ignora),0,1,1,0,2
+ী,BENGALI VOWEL SIGN II,False,(se ignora),0,1,1,0,2
+ေ,MYANMAR VOWEL SIGN E,False,(se ignora),0,1,1,0,2
+፡,ETHIOPIC WORDSPACE,False,(se ignora),0,1,0,1,2
+ိ,MYANMAR VOWEL SIGN I,False,(se ignora),0,0,2,0,2
+ា,KHMER VOWEL SIGN AA,False,(se ignora),0,0,2,0,2
+ָ,HEBREW POINT QAMATS,False,(se ignora),0,1,1,0,2
+ু,BENGALI VOWEL SIGN U,False,(se ignora),0,0,2,0,2
+🎶,MULTIPLE MUSICAL NOTES,False,(se ignora),0,0,0,2,2
+😂,FACE WITH TEARS OF JOY,False,(se ignora),0,0,0,2,2
+🏻,EMOJI MODIFIER FITZPATRICK TYPE-1-2,False,(se ignora),0,0,0,2,2
+़,DEVANAGARI SIGN NUKTA,False,(se ignora),0,0,2,0,2
+💙,BLUE HEART,False,(se ignora),1,0,0,1,2
+【,LEFT BLACK LENTICULAR BRACKET,False,(se ignora),1,0,1,0,2
+🇭,REGIONAL INDICATOR SYMBOL LETTER H,False,(se ignora),0,0,0,2,2
+🇬,REGIONAL INDICATOR SYMBOL LETTER G,False,(se ignora),0,0,0,2,2
+🇮,REGIONAL INDICATOR SYMBOL LETTER I,False,(se ignora),0,0,0,2,2
+🚶,PEDESTRIAN,False,(se ignora),0,0,0,2,2
+😲,ASTONISHED FACE,False,(se ignora),0,0,0,2,2
+🇵,REGIONAL INDICATOR SYMBOL LETTER P,False,(se ignora),0,0,0,2,2
+🇩,REGIONAL INDICATOR SYMBOL LETTER D,False,(se ignora),0,0,0,2,2
+】,RIGHT BLACK LENTICULAR BRACKET,False,(se ignora),0,1,1,0,2
+《,LEFT DOUBLE ANGLE BRACKET,False,(se ignora),2,0,0,0,2
+¢,CENT SIGN,False,(se ignora),0,1,1,0,2
+¶,PILCROW SIGN,False,(se ignora),0,0,0,2,2
+》,RIGHT DOUBLE ANGLE BRACKET,False,(se ignora),0,2,0,0,2
+／,FULLWIDTH SOLIDUS,False,(se ignora),0,2,0,0,2
+☻,BLACK SMILING FACE,False,(se ignora),0,0,0,2,2
+№,NUMERO SIGN,False,(se ignora),0,0,0,2,2
+❤,HEAVY BLACK HEART,False,(se ignora),1,0,0,1,2
+♻,BLACK UNIVERSAL RECYCLING SYMBOL,False,(se ignora),0,0,0,2,2
+̟,COMBINING PLUS SIGN BELOW,False,(se ignora),0,0,2,0,2
+⋅,DOT OPERATOR,False,(se ignora),0,0,2,0,2
+☆,WHITE STAR,False,(se ignora),0,1,0,1,2
+★,BLACK STAR,False,(se ignora),0,0,1,1,2
+＼,FULLWIDTH REVERSE SOLIDUS,False,(se ignora),0,0,1,1,2
+̈,COMBINING DIAERESIS,False,(se ignora),0,2,0,0,2
+ี,THAI CHARACTER SARA II,False,(se ignora),0,0,1,0,1
+ീ,MALAYALAM VOWEL SIGN II,False,(se ignora),0,0,1,0,1
+ം,MALAYALAM SIGN ANUSVARA,False,(se ignora),0,1,0,0,1
+ാ,MALAYALAM VOWEL SIGN AA,False,(se ignora),0,0,1,0,1
+ே,TAMIL VOWEL SIGN EE,False,(se ignora),0,0,1,0,1
+େ,ORIYA VOWEL SIGN E,False,(se ignora),0,0,1,0,1
+ာ,MYANMAR VOWEL SIGN AA,False,(se ignora),0,1,0,0,1
+ု,MYANMAR VOWEL SIGN U,False,(se ignora),0,0,1,0,1
+😩,WEARY FACE,False,(se ignora),1,0,0,0,1
+😨,FEARFUL FACE,False,(se ignora),0,0,0,1,1
+😢,CRYING FACE,False,(se ignora),0,0,0,1,1
+👿,IMP,False,(se ignora),0,0,0,1,1
+👼,BABY ANGEL,False,(se ignora),0,0,0,1,1
+😠,ANGRY FACE,False,(se ignora),0,1,0,0,1
+😔,PENSIVE FACE,False,(se ignora),0,0,0,1,1
+😞,DISAPPOINTED FACE,False,(se ignora),0,0,0,1,1
+💚,GREEN HEART,False,(se ignora),0,0,0,1,1
+💜,PURPLE HEART,False,(se ignora),0,0,0,1,1
+📷,CAMERA,False,(se ignora),0,0,0,1,1
+😍,SMILING FACE WITH HEART-SHAPED EYES,False,(se ignora),0,1,0,0,1
+😉,WINKING FACE,False,(se ignora),0,0,0,1,1
+🕌,MOSQUE,False,(se ignora),0,0,0,1,1
+📿,PRAYER BEADS,False,(se ignora),0,0,0,1,1
+🔥,FIRE,False,(se ignora),0,0,0,1,1
+🌞,SUN WITH FACE,False,(se ignora),0,0,0,1,1
+🍺,BEER MUG,False,(se ignora),0,0,0,1,1
+🍙,RICE BALL,False,(se ignora),0,1,0,0,1
+🏼,EMOJI MODIFIER FITZPATRICK TYPE-3,False,(se ignora),0,0,0,1,1
+🎉,PARTY POPPER,False,(se ignora),0,0,0,1,1
+🏽,EMOJI MODIFIER FITZPATRICK TYPE-4,False,(se ignora),0,0,0,1,1
+ି,ORIYA VOWEL SIGN I,False,(se ignora),0,1,0,0,1
+ொ,TAMIL VOWEL SIGN O,False,(se ignora),0,0,1,0,1
+ൊ,MALAYALAM VOWEL SIGN O,False,(se ignora),0,0,1,0,1
+ു,MALAYALAM VOWEL SIGN U,False,(se ignora),0,0,1,0,1
+ุ,THAI CHARACTER SARA U,False,(se ignora),0,0,1,0,1
+ँ,DEVANAGARI SIGN CANDRABINDU,False,(se ignora),0,0,1,0,1
+ް,THAANA SUKUN,False,(se ignora),0,0,1,0,1
+ޯ,THAANA OABOAFILI,False,(se ignora),0,0,1,0,1
+ॉ,DEVANAGARI VOWEL SIGN CANDRA O,False,(se ignora),0,0,1,0,1
+ो,DEVANAGARI VOWEL SIGN O,False,(se ignora),0,0,1,0,1
+‐,HYPHEN,False,(se ignora),0,0,0,1,1
+‍,ZERO WIDTH JOINER,False,(se ignora),0,0,1,0,1
+ު,THAANA UBUFILI,False,(se ignora),0,1,0,0,1
+,U+009E,False,(se ignora),0,0,1,0,1
+ަ,THAANA ABAFILI,False,(se ignora),0,0,1,0,1
+ٌ,ARABIC DAMMATAN,False,(se ignora),0,1,0,0,1
+ِ,ARABIC KASRA,False,(se ignora),0,0,1,0,1
+ْ,ARABIC SUKUN,False,(se ignora),0,0,1,0,1
+း,MYANMAR SIGN VISARGA,False,(se ignora),0,1,0,0,1
+္,MYANMAR SIGN VIRAMA,False,(se ignora),0,0,1,0,1
+,U+0090,False,(se ignora),0,1,0,0,1
+ֹ,HEBREW POINT HOLAM,False,(se ignora),0,0,1,0,1
+็,THAI CHARACTER MAITAIKHU,False,(se ignora),0,0,1,0,1
+ู,THAI CHARACTER SARA UU,False,(se ignora),0,0,1,0,1
+͵,GREEK LOWER NUMERAL SIGN,False,(se ignora),0,1,0,0,1
+̠,COMBINING MINUS SIGN BELOW,False,(se ignora),0,0,1,0,1
+↓,DOWNWARDS ARROW,False,(se ignora),0,0,1,0,1
+←,LEFTWARDS ARROW,False,(se ignora),0,0,0,1,1
+℘,SCRIPT CAPITAL P,False,(se ignora),0,0,1,0,1
+∙,BULLET OPERATOR,False,(se ignora),0,0,1,0,1
+›,SINGLE RIGHT-POINTING ANGLE QUOTATION MARK,False,(se ignora),0,1,0,0,1
+‹,SINGLE LEFT-POINTING ANGLE QUOTATION MARK,False,(se ignora),1,0,0,0,1
+‡,DOUBLE DAGGER,False,(se ignora),0,0,0,1,1
+⁻,SUPERSCRIPT MINUS,False,(se ignora),0,0,1,0,1
+≈,ALMOST EQUAL TO,False,(se ignora),0,0,0,1,1
+⊂,SUBSET OF,False,(se ignora),0,1,0,0,1
+̆,COMBINING BREVE,False,(se ignora),0,0,1,0,1
+՛,ARMENIAN EMPHASIS MARK,False,(se ignora),0,0,1,0,1
+ֵ,HEBREW POINT TSERE,False,(se ignora),0,0,1,0,1
+ֲ,HEBREW POINT HATAF PATAH,False,(se ignora),0,0,1,0,1
+≦,LESS-THAN OVER EQUAL TO,False,(se ignora),0,0,1,0,1
+≧,GREATER-THAN OVER EQUAL TO,False,(se ignora),0,0,1,0,1
+❀,WHITE FLORETTE,False,(se ignora),0,1,0,0,1
+❄,SNOWFLAKE,False,(se ignora),0,0,0,1,1
+✈,AIRPLANE,False,(se ignora),0,0,0,1,1
+✊,RAISED FIST,False,(se ignora),0,0,0,1,1
+♯,MUSIC SHARP SIGN,False,(se ignora),0,1,0,0,1
+☝,WHITE UP POINTING INDEX,False,(se ignora),0,0,0,1,1
+▶,BLACK RIGHT-POINTING TRIANGLE,False,(se ignora),0,0,0,1,1
+►,BLACK RIGHT-POINTING POINTER,False,(se ignora),0,0,0,1,1
+🇦,REGIONAL INDICATOR SYMBOL LETTER A,False,(se ignora),0,0,0,1,1
+･,HALFWIDTH KATAKANA MIDDLE DOT,False,(se ignora),0,0,1,0,1
+；,FULLWIDTH SEMICOLON,False,(se ignora),0,0,1,0,1
+¯,MACRON,False,(se ignora),0,1,0,0,1
+㎥,SQUARE M CUBED,False,(se ignora),0,1,0,0,1
+」,RIGHT CORNER BRACKET,False,(se ignora),0,1,0,0,1
+「,LEFT CORNER BRACKET,False,(se ignora),1,0,0,0,1
+！,FULLWIDTH EXCLAMATION MARK,False,(se ignora),0,1,0,0,1
+🇸,REGIONAL INDICATOR SYMBOL LETTER S,False,(se ignora),0,0,0,1,1
+🇨,REGIONAL INDICATOR SYMBOL LETTER C,False,(se ignora),0,0,0,1,1
+🇧,REGIONAL INDICATOR SYMBOL LETTER B,False,(se ignora),0,0,0,1,1
+🇯,REGIONAL INDICATOR SYMBOL LETTER J,False,(se ignora),0,0,0,1,1
+🌄,SUNRISE OVER MOUNTAINS,False,(se ignora),0,0,0,1,1
+🇼,REGIONAL INDICATOR SYMBOL LETTER W,False,(se ignora),0,0,0,1,1
+🇾,REGIONAL INDICATOR SYMBOL LETTER Y,False,(se ignora),0,0,0,1,1
+🇿,REGIONAL INDICATOR SYMBOL LETTER Z,False,(se ignora),0,0,0,1,1
+🌎,EARTH GLOBE AMERICAS,False,(se ignora),0,0,0,1,1
+🌍,EARTH GLOBE EUROPE-AFRICA,False,(se ignora),0,0,0,1,1
+🌊,WATER WAVE,False,(se ignora),0,0,0,1,1
+🌏,EARTH GLOBE ASIA-AUSTRALIA,False,(se ignora),0,0,0,1,1
+😭,LOUDLY CRYING FACE,False,(se ignora),0,0,0,1,1
+😬,GRIMACING FACE,False,(se ignora),0,0,0,1,1
+🙃,UPSIDE-DOWN FACE,False,(se ignora),0,0,0,1,1
+😳,FLUSHED FACE,False,(se ignora),0,0,0,1,1
