@@ -33,6 +33,7 @@ _SIGNOS = re.compile(r"\.{2,}|[\W_]")
 _PARTES = re.compile(r"^([\W_]*)(.*?)([\W_]*)$", re.S)
 _PUNTO_ENTRE_LETRAS = re.compile(r"(?<=[^\W\d_])(\.+)(?=[^\W\d_])")   # 'EE.UU', 'a.m', 'cosa...que'
 _PUNTO_ENTRE_DIGITOS = re.compile(r"(?<=\d)\.(?=\d)")                 # '40.000', '3.5'
+_INVISIBLES = re.compile("[­​-‏⁠﻿]")       # guion blando, ancho cero (el tokenizador los ignora)
 
 
 def signos(s):
@@ -131,8 +132,9 @@ def etiquetas_palabra(pre, suf, mapeo=MAPEO, nucleo="", siguiente=None):
 def etiquetar(texto, mapeo=MAPEO):
     """Lista de (palabra en minúscula y sin signos, inicial, final, capitalización): lo que ve el modelo y lo que
     tiene que predecir. El texto de entrada del test es ' '.join(p for p, *_ in etiquetar(texto)).
-    En los números el punto interno pasa a coma ('40.000' -> '40,000')."""
-    out, palabras = [], segmentar(texto)
+    En los números el punto interno pasa a coma ('40.000' -> '40,000'). Se sacan los caracteres invisibles de formato
+    (guion blando 'lla\\xadnura' -> 'llanura')."""
+    out, palabras = [], segmentar(_INVISIBLES.sub("", texto))
     for k, (pre, nucleo, suf) in enumerate(palabras):
         siguiente = palabras[k + 1][1] if k + 1 < len(palabras) else None
         ini, fin = etiquetas_palabra(pre, suf, mapeo, nucleo, siguiente)
@@ -170,4 +172,5 @@ if __name__ == "__main__":
     assert etiquetar("Pagó 40.000 pesos, o 3.5 mil.")[1] == ("40,000", "vacío", "vacío", 0)
     assert etiquetar("Pagó 3.5.")[1] == ("3,5", "vacío", ".", 0)
     assert [p for p, *_ in etiquetar("Lo vi en McDonald's ayer.")] == ["lo", "vi", "en", "mcdonald's", "ayer"]
+    assert etiquetar("La lla\xadnura, horri\xadble.")[1] == ("llanura", "vacío", ",", 0)
     print("ok")

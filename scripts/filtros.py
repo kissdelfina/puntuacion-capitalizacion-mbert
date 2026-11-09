@@ -33,9 +33,10 @@ _MOJIBAKE = re.compile(r"[\x80-\x9f]|[ÃÂ][\x80-\xbf]|â€")
 
 
 def normalizar(s):
-    """Arregla el mojibake (ftfy), NFC y espacios colapsados."""
+    """Arregla el mojibake (ftfy), saca caracteres invisibles (guion blando, ancho cero), NFC y espacios colapsados."""
     if _MOJIBAKE.search(s):
         s = ftfy.fix_text(s, uncurl_quotes=False)
+    s = re.sub("[­​-‏⁠﻿]", "", s)
     return re.sub(r"\s+", " ", unicodedata.normalize("NFC", s)).strip()
 
 

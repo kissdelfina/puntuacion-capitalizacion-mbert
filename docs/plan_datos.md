@@ -312,7 +312,9 @@ Todo `data/` va en `.gitignore`: se regenera con los scripts y las semillas del 
 - [x] Regenerar los datos limpios con `FRACCION_TRAIN = 0.7` (70/15/15) y subirlos como `datos-limpio-v3`
 - [x] Escribir `scripts/armar_instancias.py` (ventanas, patrones, muestreo estratificado, división por `grupo`, hash
   entre splits) y `scripts/tokenizar.py` (nivel 3: tokens de mBERT con sus etiquetas). Probados con la v2 al 5 %.
-- [ ] Correr los dos sobre la v3 completa
+- [x] Correr los dos sobre la v3 completa y publicar el resultado como release `instancias-v1`. Train: 629 mil
+  ventanas (25,0 M palabras, 33,4 M tokens, 30 % con pregunta); val: 257 mil (10,2 M); test: 267 mil (10,6 M).
+  Control: 0 errores en ~834 mil palabras revisadas (tokens rearman la palabra y las etiquetas coinciden).
 - [x] Filtros propios de ln y de prosa en general
 - [ ] Etiquetas de orador en TED con mayúscula y minúscula (`Sasa Vicinic: Es un gran video`): hoy quedan
 - [ ] Marcas de orador en Europarl (`Verts/ALE. -`)
