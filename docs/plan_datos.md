@@ -283,6 +283,32 @@ análisis. Un efecto menor: los dominios también se parten (`PRI.org` → `pri.
 
 Análisis de la distribución resultante: `notebooks/analisis_datos_limpios.ipynb`.
 
+## Embeddings
+
+`data/processed/mbert_word_embeddings.npy` (119.547 × 768, float32, 367 MB) es la tabla estática que pide la consigna
+(`model.embeddings.word_embeddings.weight`): fila = `token_id`. La genera `scripts/extraer_embeddings.py`, que lee solo
+ese tensor del archivo de pesos (sin `torch`, ~20 s). Se usa **congelada**: la consigna quiere que el contexto lo arme la
+RNN, la tabla tiene ~92 M de parámetros (200 veces una LSTM de 128) y train usa solo el 27 % de sus filas (los tokens en
+minúscula). Los tokens de val que no aparecen en train son el 0,024 % de val.
+
+## Dataset del RF (modelos a.i y a.ii)
+
+El RF necesita una tabla fija en memoria (una fila por palabra), no secuencias: con 768 números por palabra, las 25 M de
+palabras de train serían ~77 GB. `scripts/armar_rf.py` saca una muestra de las mismas ventanas (mismos splits), sin
+vecinos (cada palabra es un ejemplo independiente; los vecinos quedan para más adelante):
+
+- **Train: 500 mil palabras "más o menos balanceadas".** Cada palabra va al grupo de su clase más rara (cap 2 < cap 3 <
+  `¿` < `?` < `,` < `.` < cap 1 < ninguna) y se toma la misma cantidad de cada grupo (~67 mil); cap 2 no alcanza
+  (29 mil) y entra entera. Resultado: `¿` 13,5 %; `,` 16,9 %, `.` 17,4 %, `?` 15,7 %; cap 1 33 %, cap 2 5,9 %, cap 3
+  13,5 %. Un modelo entrenado así predice las clases raras de más: mirarlo en val y, si hace falta, ajustar umbrales.
+- **Val y test: 1 de cada 50 palabras al azar** (distribución natural): 203 mil y 211 mil. El test no se mira hasta el
+  final.
+- Archivos en `data/processed/rf/`: `{split}_X_emb.npy` (float32, N × 768, promedio de los embeddings de los tokens de
+  la palabra), `{split}_y.npy` (int8, N × 3: `ini`, `fin`, `cap`, mismas codificaciones que la RNN) y
+  `{split}_palabras.parquet` (qué palabra es cada fila: ventana, posición, palabra, corpus, grupo), para mirar errores y
+  calcular los atributos a mano (a.ii) sobre las mismas palabras. Las filas están mezcladas.
+- Control: 0 errores en 9.000 filas recalculadas desde el texto original (palabra, promedio y etiquetas).
+
 ## Formato y archivos
 
 Se guardan dos niveles. El texto limpio en JSONL permite regenerar las ventanas sin volver a limpiar. Las ventanas van
@@ -298,6 +324,8 @@ en Parquet, ya divididas y listas para cargar. `data/raw/` no se toca.
 | `data/processed/instancias/manifest.json` | JSON | semillas, pesos por corpus, conteos por patrón y corpus | `scripts/armar_instancias.py` |
 | `data/processed/tokens/{train,val,test}.parquet` | Parquet | por ventana: `token_ids`, `palabra_idx`, `ini`, `fin`, `cap` (listas) | `scripts/tokenizar.py` |
 | `data/processed/tokens/{val,test}.csv` | CSV | mismas instancias en el formato de la cátedra, para probar la evaluación | `scripts/tokenizar.py` |
+| `data/processed/mbert_word_embeddings.npy` | NumPy | tabla de embeddings estáticos (119.547 × 768) | `scripts/extraer_embeddings.py` |
+| `data/processed/rf/{split}_X_emb.npy`, `{split}_y.npy`, `{split}_palabras.parquet` | NumPy / Parquet | dataset del RF, una fila por palabra | `scripts/armar_rf.py` |
 | `submission.csv` | CSV | predicciones en el formato de la cátedra | el script de predicción |
 
 Todo `data/` va en `.gitignore`: se regenera con los scripts y las semillas del `manifest.json`.
@@ -322,3 +350,8 @@ Todo `data/` va en `.gitignore`: se regenera con los scripts y las semillas del 
 - [x] Agregar `data/` al `.gitignore`
 - [ ] Revisar las "palabras raras" (pendiente desde antes)
 - [ ] Ajustar los pesos por corpus con la validación por corpus
+- [ ] OCR de OpenSubtitles: `l` leída como `I` (`Ia`, `Io`, `Ios`, `eI`, `EI`, `éI`, `eIIa`). ~395 palabras por millón
+  de OpenSubtitles (0,7 % de sus ventanas); ensucia sobre todo cap 2 (`eI` ≈ 1–2 % de sus ejemplos) y cap 3 (`EI`).
+  Arreglo: extender `os_ocr` en `filtros.py` y regenerar todo (limpieza, ventanas, tokens, RF)
+- [ ] Atributos a mano del RF (a.ii) y, más adelante, atributos de las palabras vecinas
+- [ ] Lector del CSV de test de la cátedra (palabras por `##`) y escritor del CSV de predicciones
