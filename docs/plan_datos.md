@@ -37,6 +37,25 @@ son estimaciones por tamaño; las columnas de ventanas y palabras por línea sal
 el ~6,7 % de 25 M. Se usa entero con un peso de 6,7 % y los 3,3 puntos que faltan van a OpenSubtitles, la otra fuente de
 preguntas (35 % → 38,3 %).
 
+**Lo que quedó después de limpiar** (división 70/15/15, `resumen_{corpus}.json`). Se limpia el doble de lo necesario
+(`POOL = 2`), así que el objetivo es `peso × 25 M / 0,7 × 2`; train usa la mitad del 70 % de cada corpus, salvo TED, que
+se usa entero.
+
+| Corpus | Documentos | Oraciones | Palabras | Palabras/documento | % del objetivo | Documentos tomados del corpus |
+| --- | --- | --- | --- | --- | --- | --- |
+| OpenSubtitles | 7.563 | 4.963.084 | 27,36 M | 3.617 | 100 % | bloques al azar entre los conservados |
+| ln | 18.909 | 459.292 | 10,46 M | 553 | 98 % | 17,7 % |
+| all_wikis | 26.993 | 450.611 | 10,71 M | 397 | 100 % | slots al azar |
+| TED | 1.146 | 165.327 | 2,38 M | 2.074 | 50 % (todo) | 100 % |
+| Europarl | 3.577 | 276.968 | 7,16 M | 2.001 | 100 % | 14 % |
+| GlobalVoices | 54.496 | 317.103 | 6,83 M | 125 | 96 % | 44 % |
+| NewsCommentary | 3.834 | 136.230 | 3,57 M | 932 | 100 % | 52,5 % |
+| **Total** | **116.518** | **6.768.615** | **68,46 M** | | | |
+
+Un documento de OpenSubtitles es un tramo de hasta 1000 líneas, no una película entera (ver Documentos). GlobalVoices
+y ln quedan un poco cortos porque la probabilidad de tomar cada documento se calcula con una estimación de palabras y
+los filtros descartan algo más de lo previsto; no es falta de datos.
+
 Los pesos son un punto de partida. Si en el test hay pocas preguntas, se baja OpenSubtitles; si hay mucha prosa, se sube
 ln. Para decidir hay que mirar la validación por corpus (ver División).
 
@@ -290,7 +309,7 @@ Todo `data/` va en `.gitignore`: se regenera con los scripts y las semillas del 
 - [x] `ftfy` para el mojibake, `..` como `...`, puntos dentro de palabras (`EE.UU.`, números)
 - [x] Regenerar los datos limpios con los crudos (`python scripts/limpiar.py`), subirlos como release
   `datos-limpio-v2` y volver a correr `notebooks/analisis_datos_limpios.ipynb`
-- [ ] Regenerar los datos limpios con `FRACCION_TRAIN = 0.7` (70/15/15) y subirlos como `datos-limpio-v3`
+- [x] Regenerar los datos limpios con `FRACCION_TRAIN = 0.7` (70/15/15) y subirlos como `datos-limpio-v3`
 - [x] Escribir `scripts/armar_instancias.py` (ventanas, patrones, muestreo estratificado, división por `grupo`, hash
   entre splits) y `scripts/tokenizar.py` (nivel 3: tokens de mBERT con sus etiquetas). Probados con la v2 al 5 %.
 - [ ] Correr los dos sobre la v3 completa
