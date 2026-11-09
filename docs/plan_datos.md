@@ -15,27 +15,27 @@ corrido. Lo que importa es que las ventanas tengan contexto mezclado (afirmacion
 
 ## Corpus y proporciones
 
-Se usan los 7 corpus con OpenSubtitles como base (36,5 %), porque es el único con preguntas en abundancia: el 54 % de sus
+Se usan los 7 corpus con OpenSubtitles como base (38,3 %), porque es el único con preguntas en abundancia: el 54 % de sus
 ventanas tienen una afirmación, una pregunta y otra afirmación (A→Q→A), contra el 5 % del total. Sobran datos: no hace
 falta usar ningún corpus entero salvo TED, que no alcanza para su 10 % (ver abajo). El presupuesto es de unos 25 M de palabras para entrenar.
 
 | Corpus | Tamaño | Palabras aprox. | Palabras/línea (mediana) | Ventanas con alguna `?` | Ventanas A→Q→A | Para qué sirve | Peso en train |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| OpenSubtitles | 6,8 GB | ~1.200 M (~600 M sin duplicados) | 4 | 68,6 % | 53,7 % | preguntas, `¿`, diálogo, frases cortas | 36,5 % |
+| OpenSubtitles | 6,8 GB | ~1.200 M (~600 M sin duplicados) | 4 | 68,6 % | 53,7 % | preguntas, `¿`, diálogo, frases cortas | 38,3 % |
 | ln (noticias) | 404 MB | ~66 M | 46 | 9,1 % | 4,2 % | prosa larga y comas | 15 % |
 | all_wikis | 3,7 GB | ~600 M | 21 | 1,3 % | 0,7 % | nombres propios, siglas (mayúsculas) | 15 % |
-| TED | 15 MB | 2,5 M | 13 | 18,9 % | 8,6 % | oral, preguntas retóricas | 8,5 % (todo) |
+| TED | 15 MB | 2,5 M | 13 | 18,9 % | 8,6 % | oral, preguntas retóricas | 6,7 % (todo) |
 | Europarl | 353 MB | ~58 M | 23 | 5,4 % | 1,0 % | registro formal | 10 % |
 | GlobalVoices | 112 MB | ~18 M | 17 | 10,0 % | 3,2 % | noticias de varios países | 10 % |
 | NewsCommentary | 47 MB | ~8 M | 24 | 5,4 % | 1,2 % | ensayo | 5 % |
 
-Con estos pesos, el 30 % de las ventanas tienen alguna pregunta y el 22 % son A→Q→A. Las palabras de los corpus grandes
+Con estos pesos (y antes de estratificar), el 31 % de las ventanas tienen alguna pregunta y el 22 % son A→Q→A. Las palabras de los corpus grandes
 son estimaciones por tamaño; las columnas de ventanas y palabras por línea salen del notebook de análisis
 (secciones 6 y 8, `resultados/analisis_distribucion_clases/`).
 
-**TED no llega al 10 %.** Después de limpiar quedan 2,38 M de palabras; usándolo entero, el 90 % de train son ~2,1 M,
-el ~8,6 % de 25 M. Se usa entero con un peso de 8,5 % y los 1,5 puntos que faltan van a OpenSubtitles, la otra fuente de
-preguntas (35 % → 36,5 %).
+**TED no llega al 10 %.** Después de limpiar quedan 2,38 M de palabras; usándolo entero, el 70 % de train son ~1,67 M,
+el ~6,7 % de 25 M. Se usa entero con un peso de 6,7 % y los 3,3 puntos que faltan van a OpenSubtitles, la otra fuente de
+preguntas (35 % → 38,3 %).
 
 Los pesos son un punto de partida. Si en el test hay pocas preguntas, se baja OpenSubtitles; si hay mucha prosa, se sube
 ln. Para decidir hay que mirar la validación por corpus (ver División).
@@ -118,7 +118,7 @@ tienen filtro.
 ## Documentos, duplicados y división
 
 OpenSubtitles tiene muchas películas repetidas, así que hay que deduplicarlo por bloques **antes** de dividir. La
-división en train/val/test (90/5/5) se hace por documento, nunca por ventana.
+división en train/val/test (70/15/15) se hace por `grupo` (documento o tramo), nunca por ventana.
 
 **Qué es un documento en cada corpus**
 
@@ -180,11 +180,20 @@ traducciones distintas de la misma película no se detectan, pero son parecidas,
 
 **División**
 
-- Se usa 90/5/5 por `grupo`, con semilla fija. En la mayoría de los corpus el grupo es el documento. En OpenSubtitles es
-  un tramo de 20 slots de 1 MB seguidos (`slot // 20`, ~20 MB ≈ 600 mil líneas, porque un slot tiene ~30 mil), para que
-  las versiones cercanas de una misma película caigan del mismo lado (la mediana entre copias es de 11.600 líneas). Las
-  copias lejanas ya las sacó la pasada de duplicados. Quedan ~300 grupos, ~15 para val y ~15 para test.
-- La validación se reporta **por corpus** y también mezclada con los mismos pesos que train.
+- Se usa **70/15/15 por `grupo`**: `crc32(grupo) % 100` → 0–69 train, 70–84 val, 85–99 test. No depende del orden ni
+  de una semilla, así que al regenerar cada grupo cae en el mismo split. Se divide **antes** de armar ventanas.
+- Un grupo es lo que no se puede repartir entre splits porque se parece demasiado entre sí: una charla (TED), un
+  artículo (ln), una sesión o artículo entre títulos (Europarl, GlobalVoices, NewsCommentary; las partes de un documento
+  largo conservan el grupo), un slot de 1 MB (all_wikis) o un tramo de 20 slots seguidos en OpenSubtitles (`slot // 20`,
+  ~20 MB ≈ 650 mil líneas, porque un slot tiene ~33 mil), para que las versiones cercanas de una misma película caigan
+  del mismo lado (la mediana entre copias es de 11.600 líneas). Las copias lejanas ya las sacó la pasada de duplicados.
+  OpenSubtitles tiene ~325 grupos: ~49 para val y ~49 para test.
+- ¿Por qué 70/15/15 y no 90/5/5? Es más estándar y, sobre todo, deja val y test con suficientes preguntas por corpus: con
+  5 %, all_wikis tendría ~65 `?` en val y OpenSubtitles ~16 tramos; con 15 %, ~200 y ~49. Train sigue con 25 M de
+  palabras y el pool de `limpiar.py` (`FRACCION_TRAIN = 0.7`) conserva el margen de 2× para estratificar; lo único que se
+  pierde es TED en train (8,6 % → 6,7 %).
+- La validación se reporta **por corpus**, mezclada, y sobre el subconjunto de ventanas con pregunta (ver Armado de
+  instancias). Cada resultado por corpus muestra cuántas preguntas hubo.
 - El test propio no se toca hasta el final; el test de la cátedra es aparte.
 
 ## Armado de instancias
@@ -195,16 +204,32 @@ h0 = 0 al principio.
 - **Alineada a oraciones (80–90 %):** empieza y termina en un fin de oración, como las frases completas del test.
 - **Cortada (10–20 %):** empieza o termina a mitad de oración, para que el modelo no asuma que siempre empieza con
   mayúscula.
+- **Ventanas seguidas, sin solaparse,** dentro de cada documento. Una oración de más de 60 palabras se corta y la
+  ventana se marca como `cortada`.
 - **Patrón:** cada ventana se etiqueta según el tipo de sus oraciones (A = afirmación, Q = pregunta): `A`, `Q`, `A→Q`,
-  `Q→A` o `A→Q→A`. El sorteo se estratifica por patrón para que todos los corpus aporten preguntas con contexto antes y
-  después, no solo OpenSubtitles.
-- **Tamaño:** unos 25 M de palabras son ~620.000 ventanas de 40 palabras en promedio. Val y test llevan 5 % cada uno.
+  `Q→A`, `A→Q→A` u `otro`, y con `tiene_pregunta`.
+- **Duplicados:** hash de la entrada normalizada; se sacan de val y test las ventanas que están en train, y los
+  duplicados exactos dentro de cada split.
+- **Train, estratificado ("primero las preguntas"):** en cada corpus la cuota es peso × 25 M de palabras. Primero entran
+  todas las ventanas con pregunta, hasta el 50 % de la cuota, y el resto se completa al azar con ventanas sin pregunta.
+  Como el pool es el doble de la cuota, cada corpus llega como mucho al doble de su proporción natural sin repetir texto
+  (ln ~9 % → ~18 %, TED ~19 % → ~38 %, all_wikis ~1,3 % → ~2,6 %); OpenSubtitles ya supera el 50 % y queda como está.
+  Así todos los corpus aportan preguntas con contexto antes y después, no solo OpenSubtitles.
+- **Val y test, distribución natural:** usan todo su pedazo del pool, sin estratificar, para medir sobre texto real y
+  poder calibrar umbrales (un train con preguntas de más tiende a predecir `?` de más). La "val con preguntas" es un
+  filtro por `tiene_pregunta`, no un archivo aparte.
+- **Control:** el `manifest.json` cuenta `¿` y `?` por corpus y split, y `armar_instancias.py` avisa si algún corpus
+  queda con menos de 100 preguntas en val o en test.
+- **Tamaño:** unos 25 M de palabras son ~620.000 ventanas de 40 palabras en promedio. Val y test, ~10 M de palabras cada
+  uno (todo su pool).
 - **Contexto de OpenSubtitles:** en una ventana suelen hablar dos personas, pero eso es igual en el test de diálogo y no
   molesta, porque el modelo solo ve palabras.
 
-Las etiquetas no se guardan: `scripts/etiquetas.py` (`etiquetar(texto)`) las calcula por palabra al cargar, y después
-se pasan a los tokens de mBERT (con -100 en el padding). Así se puede cambiar el mapeo de signos fuera del esquema sin
-regenerar los datos. El mapeo actual:
+Las ventanas (nivel 2) guardan el texto **original**, no las etiquetas. `scripts/tokenizar.py` genera el nivel 3: para
+cada ventana, `etiquetar(texto)` da las palabras en minúscula y sin signos con sus etiquetas; cada palabra se tokeniza
+con mBERT y las etiquetas pasan a los tokens (`¿` al primero, el signo final al último, la capitalización a todos; -100
+en el padding al entrenar). Si cambia el mapeo de signos, se vuelve a correr solo ese paso: la división y las ventanas no
+cambian. El mapeo actual:
 
 | Signo | Etiqueta |
 | --- | --- |
@@ -245,7 +270,8 @@ en Parquet, ya divididas y listas para cargar. `data/raw/` no se toca.
 | `data/processed/limpio/ln_parrafos_repetidos.txt` | texto | párrafos de texto fijo de ln | `scripts/limpiar.py` |
 | `data/processed/instancias/{train,val,test}.parquet` | Parquet | `id`, `corpus`, `doc_id`, `texto`, `patron`, `n_palabras`, `cortada` | `scripts/armar_instancias.py` |
 | `data/processed/instancias/manifest.json` | JSON | semillas, pesos por corpus, conteos por patrón y corpus | `scripts/armar_instancias.py` |
-| `data/processed/cache/` (opcional) | `.npy` | ids de tokens y etiquetas por ventana, para no tokenizar en cada época | el dataloader |
+| `data/processed/tokens/{train,val,test}.parquet` | Parquet | por ventana: `token_ids`, `palabra_idx`, `ini`, `fin`, `cap` (listas) | `scripts/tokenizar.py` |
+| `data/processed/tokens/{val,test}.csv` | CSV | mismas instancias en el formato de la cátedra, para probar la evaluación | `scripts/tokenizar.py` |
 | `submission.csv` | CSV | predicciones en el formato de la cátedra | el script de predicción |
 
 Todo `data/` va en `.gitignore`: se regenera con los scripts y las semillas del `manifest.json`.
@@ -257,8 +283,9 @@ Todo `data/` va en `.gitignore`: se regenera con los scripts y las semillas del 
 - [x] `ftfy` para el mojibake, `..` como `...`, puntos dentro de palabras (`EE.UU.`, números)
 - [x] Regenerar los datos limpios con los crudos (`python scripts/limpiar.py`), subirlos como release
   `datos-limpio-v2` y volver a correr `notebooks/analisis_datos_limpios.ipynb`
+- [ ] Regenerar los datos limpios con `FRACCION_TRAIN = 0.7` (70/15/15) y subirlos como `datos-limpio-v3`
 - [ ] Escribir `scripts/armar_instancias.py` (ventanas, patrones, muestreo estratificado, división por `grupo`, hash
-  entre splits).
+  entre splits) y `scripts/tokenizar.py` (nivel 3: tokens de mBERT con sus etiquetas).
 - [x] Filtros propios de ln y de prosa en general
 - [ ] Etiquetas de orador en TED con mayúscula y minúscula (`Sasa Vicinic: Es un gran video`): hoy quedan
 - [ ] Marcas de orador en Europarl (`Verts/ALE. -`)

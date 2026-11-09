@@ -34,11 +34,11 @@ SALIDA = RAIZ / "data" / "processed" / "limpio"
 
 SEED = 42
 PRESUPUESTO_TRAIN = 25_000_000   # palabras de train
-FRACCION_TRAIN = 0.9
+FRACCION_TRAIN = 0.7             # división 70/15/15 (por grupo, en armar_instancias.py)
 POOL = 2.0                       # se limpia el doble de lo necesario, para poder estratificar las ventanas
-# TED se usa entero y no llega al 10 % (~2,1 M de palabras de train de 25 M): lo que falta va a OpenSubtitles,
-# que es la otra fuente de preguntas.
-PESOS = {"OpenSubtitles": 0.365, "ln": 0.15, "all_wikis": 0.15, "TED": 0.085,
+# TED se usa entero y no llega al 10 % (70 % de 2,38 M = ~1,67 M de palabras de train de 25 M): lo que falta va a
+# OpenSubtitles, que es la otra fuente de preguntas.
+PESOS = {"OpenSubtitles": 0.383, "ln": 0.15, "all_wikis": 0.15, "TED": 0.067,
          "Europarl": 0.10, "GlobalVoices": 0.10, "NewsCommentary": 0.05}
 ARCHIVOS = {"OpenSubtitles": "OpenSubtitles2018.txt", "ln": "ln.txt", "all_wikis": "all_wikis.txt",
             "TED": "TED.txt", "Europarl": "Europarl.txt", "GlobalVoices": "GlobalVoices.txt",
