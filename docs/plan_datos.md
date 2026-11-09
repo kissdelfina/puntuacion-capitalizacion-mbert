@@ -198,14 +198,21 @@ traducciones distintas de la misma película no se detectan, pero son parecidas,
 
 ## Armado de instancias
 
-Cada instancia es una ventana de oraciones consecutivas de un mismo documento, de 20 a 60 palabras (sorteado), con
-h0 = 0 al principio.
+Cada instancia es una ventana de texto corrido de un mismo documento, de 20 a 60 palabras (sorteado), con h0 = 0 al
+principio (`scripts/armar_instancias.py`). Por qué dentro de cada documento: el contexto es real (una pregunta y su
+respuesta, el mismo tema), hay varias oraciones por ventana (así el `.` no está siempre al final y el modelo no aprende
+la posición) y ninguna ventana mezcla grupos de splits distintos.
 
-- **Alineada a oraciones (80–90 %):** empieza y termina en un fin de oración, como las frases completas del test.
-- **Cortada (10–20 %):** empieza o termina a mitad de oración, para que el modelo no asuma que siempre empieza con
-  mayúscula.
-- **Ventanas seguidas, sin solaparse,** dentro de cada documento. Una oración de más de 60 palabras se corta y la
-  ventana se marca como `cortada`.
+- **Bordes móviles, sin perder palabras:** las ventanas se cortan una tras otra sobre el texto corrido del documento,
+  sin solaparse. El borde cae en un fin de oración, salvo en el 8 % de los bordes (sorteado), que caen a mitad de
+  oración: lo que queda de esa oración pasa entero a la ventana siguiente. Así ninguna palabra se pierde ni cambia de
+  etiqueta; solo cambia en qué ventana cae. Un borde cortado deja dos ventanas cortadas, así que ~15 % de las ventanas
+  empieza o termina a mitad de oración, como puede pasar en el test (y el modelo no aprende que la primera palabra
+  siempre va con mayúscula). Si no hay un fin de oración entre 20 y 60 palabras (oraciones largas), el borde también
+  cae a mitad de oración: en la v2, entre 13 % (OpenSubtitles) y 27 % (Europarl) de ventanas cortadas.
+- **El final:** si al final del documento quedan menos de 20 palabras, se descartan.
+- **Un corte en medio de una pregunta** puede dejar el `¿` en una ventana y el `?` en la otra: es correcto, el test puede
+  traer exactamente eso.
 - **Patrón:** cada ventana se etiqueta según el tipo de sus oraciones (A = afirmación, Q = pregunta): `A`, `Q`, `A→Q`,
   `Q→A`, `A→Q→A` u `otro`, y con `tiene_pregunta`.
 - **Duplicados:** hash de la entrada normalizada; se sacan de val y test las ventanas que están en train, y los
@@ -284,8 +291,9 @@ Todo `data/` va en `.gitignore`: se regenera con los scripts y las semillas del 
 - [x] Regenerar los datos limpios con los crudos (`python scripts/limpiar.py`), subirlos como release
   `datos-limpio-v2` y volver a correr `notebooks/analisis_datos_limpios.ipynb`
 - [ ] Regenerar los datos limpios con `FRACCION_TRAIN = 0.7` (70/15/15) y subirlos como `datos-limpio-v3`
-- [ ] Escribir `scripts/armar_instancias.py` (ventanas, patrones, muestreo estratificado, división por `grupo`, hash
-  entre splits) y `scripts/tokenizar.py` (nivel 3: tokens de mBERT con sus etiquetas).
+- [x] Escribir `scripts/armar_instancias.py` (ventanas, patrones, muestreo estratificado, división por `grupo`, hash
+  entre splits) y `scripts/tokenizar.py` (nivel 3: tokens de mBERT con sus etiquetas). Probados con la v2 al 5 %.
+- [ ] Correr los dos sobre la v3 completa
 - [x] Filtros propios de ln y de prosa en general
 - [ ] Etiquetas de orador en TED con mayúscula y minúscula (`Sasa Vicinic: Es un gran video`): hoy quedan
 - [ ] Marcas de orador en Europarl (`Verts/ALE. -`)

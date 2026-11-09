@@ -62,6 +62,9 @@ decidido sobre los datos (corpus, filtros, duplicados, división, instancias, ma
 Ya resuelto: los puntos dentro de las palabras (siglas, abreviaturas, números; ver `plan_datos.md`). Falta:
 
 - **Guiones** (`estado-nación`, `6-3`) y **apóstrofos** (`mcdonald's`): quedan como una palabra con el signo adentro.
+- **`[UNK]`**: con apóstrofos o rayas tipográficas pegadas (`o’brien`, `pemex–méxico`) el tokenizador devuelve
+  `[UNK]` para la palabra entera. Son muy pocos (25 en 514 mil tokens de val, v2 al 5 %). Se podrían normalizar
+  (`’` → `'`, `–` → `-`) si el test de la cátedra viene igual; por ahora quedan.
 - **Capitalización 2** (`McDonald's`, `iPhone`): la consigna sugiere un diccionario de formas vistas en
   entrenamiento. Falta definir qué hacer con las palabras no vistas.
 - Mientras tanto, el modelo aprende a nivel token tal como lo pide la consigna: `?` en el último token,
