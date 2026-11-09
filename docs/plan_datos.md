@@ -255,9 +255,8 @@ Todo `data/` va en `.gitignore`: se regenera con los scripts y las semillas del 
 - [x] Escribir `scripts/limpiar.py` (filtros + deduplicación de OpenSubtitles + JSONL por documento)
 - [x] Deduplicación de OpenSubtitles con pasada previa en orden y grupo `slot // 20` (en `limpiar.py`)
 - [x] `ftfy` para el mojibake, `..` como `...`, puntos dentro de palabras (`EE.UU.`, números)
-- [ ] Regenerar los datos limpios con los crudos (`python scripts/limpiar.py`): cambian OpenSubtitles (deduplicación y
-  peso) y, por `ftfy`, ln y algo de los demás. Subirlos como release `datos-limpio-v2` y volver a correr
-  `notebooks/analisis_datos_limpios.ipynb`
+- [x] Regenerar los datos limpios con los crudos (`python scripts/limpiar.py`), subirlos como release
+  `datos-limpio-v2` y volver a correr `notebooks/analisis_datos_limpios.ipynb`
 - [ ] Escribir `scripts/armar_instancias.py` (ventanas, patrones, muestreo estratificado, división por `grupo`, hash
   entre splits).
 - [x] Filtros propios de ln y de prosa en general
