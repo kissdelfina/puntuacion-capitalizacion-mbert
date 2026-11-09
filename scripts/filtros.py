@@ -133,9 +133,28 @@ def os_orador(s):
     return s or None
 
 
+_OCR_L_LISTA = {"Ia": "la", "Ias": "las", "Io": "lo", "Ios": "los", "Ie": "le", "Ies": "les", "EI": "El", "éI": "él",
+                "AI": "Al"}
+_OCR_L_LISTA_RE = re.compile(r"\b(?:" + "|".join(_OCR_L_LISTA) + r")\b")
+_OCR_L_MINUSCULA = re.compile(r"\b[a-záéíóúüñ]+I[a-záéíóúüñI]*\b")   # 'eI', 'tráemeIo', 'eIIa'
+_OCR_L_NOMBRE = re.compile(r"\b(?!Mc|Mac)[A-ZÁÉÍÓÚÑ][a-záéíóúüñ]+I[a-záéíóúüñI]*\b")   # 'DumbIedore', 'CáIlate'
+_OCR_L_DOBLE = re.compile(r"\bII(?=[a-záéíóúüñ]{2,}\b)")              # 'IIamar' -> 'llamar'
+
+
 def os_ocr(s):
-    """OCR: '¡' entre minúsculas es una 'i' ('Mon¡que' -> 'Monique', 'd¡str¡to' -> 'distrito')."""
-    return re.sub(r"(?<=[a-záéíóúñ])¡(?=[a-záéíóúñ])", "i", s)
+    """Errores de OCR de los subtítulos:
+    - '¡' entre minúsculas es una 'i' ('Mon¡que' -> 'Monique', 'd¡str¡to' -> 'distrito');
+    - 'l' leída como 'I' mayúscula: 'Ia', 'Io', 'Ios', 'Ie', 'EI', 'éI', 'AI' -> 'la', 'lo', 'los', 'le', 'El', 'él',
+      'Al'; una 'I' en una palabra que empieza en minúscula ('eI', 'tráemeIo', 'eIIa' -> 'el', 'tráemelo', 'ella'); 'II'
+      al principio de una palabra en minúscula ('IIamar' -> 'llamar'); una 'I' después de una minúscula en una palabra
+      con mayúscula inicial ('DumbIedore', 'CáIlate' -> 'Dumbledore', 'Cállate'), salvo los apellidos 'Mc'/'Mac'
+      ('McIntosh'). No se tocan las palabras que empiezan con 'I' y siguen en minúscula ('Incluso', 'Iré', 'Italia').
+      En OpenSubtitles v3 son ~10.200 palabras (~370 por millón); quedan ~140 sospechosas."""
+    s = re.sub(r"(?<=[a-záéíóúñ])¡(?=[a-záéíóúñ])", "i", s)
+    s = _OCR_L_LISTA_RE.sub(lambda m: _OCR_L_LISTA[m.group()], s)
+    s = _OCR_L_MINUSCULA.sub(lambda m: m.group().replace("I", "l"), s)
+    s = _OCR_L_NOMBRE.sub(lambda m: m.group()[0] + m.group()[1:].replace("I", "l"), s)
+    return _OCR_L_DOBLE.sub("ll", s)
 
 
 def os_suspensivos_inicio(s):

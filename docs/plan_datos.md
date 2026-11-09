@@ -99,7 +99,9 @@ Todos los filtros están en `scripts/filtros.py`. Probados sobre 200.000 líneas
 Además, en OpenSubtitles:
 
 - Se sacan las marcas (`<i>`, `{\an8}`, `[RISAS]`), las acotaciones en mayúscula entre paréntesis (`(EN INGLÉS)`), las
-  etiquetas de orador en mayúscula (`JUAN:`) y los errores de OCR (`Mon¡que` → `Monique`).
+  etiquetas de orador en mayúscula (`JUAN:`) y los errores de OCR: `¡` por `i` (`Mon¡que` → `Monique`) y `I` mayúscula
+  por `l` (`Ia` → `la`, `eI` → `el`, `EI` → `El`, `AI` → `Al`, `eIIa` → `ella`, `DumbIedore` → `Dumbledore`; no se tocan
+  las palabras que empiezan con `I` como `Incluso` o `Italia`, ni los apellidos `Mc`/`Mac`). Desde la v4.
 - Se descartan como canciones las líneas con `♪`, `♫` o `#`, o que empiezan o terminan con `*`; y como créditos las que
   mencionan subtítulos, traducción, sincronización o una URL, y los créditos entre corchetes (`[ TheSubFactory
   Presenta: ]`).
@@ -350,8 +352,11 @@ Todo `data/` va en `.gitignore`: se regenera con los scripts y las semillas del 
 - [x] Agregar `data/` al `.gitignore`
 - [ ] Revisar las "palabras raras" (pendiente desde antes)
 - [ ] Ajustar los pesos por corpus con la validación por corpus
-- [ ] OCR de OpenSubtitles: `l` leída como `I` (`Ia`, `Io`, `Ios`, `eI`, `EI`, `éI`, `eIIa`). ~395 palabras por millón
-  de OpenSubtitles (0,7 % de sus ventanas); ensucia sobre todo cap 2 (`eI` ≈ 1–2 % de sus ejemplos) y cap 3 (`EI`).
-  Arreglo: extender `os_ocr` en `filtros.py` y regenerar todo (limpieza, ventanas, tokens, RF)
+- [x] Filtro de OCR de OpenSubtitles: `l` leída como `I` (`Ia`, `Io`, `Ios`, `eI`, `EI`, `éI`, `AI`, `eIIa`,
+  `DumbIedore`). Ensuciaba sobre todo cap 2 (`eI` ≈ 1–2 % de sus ejemplos) y cap 3 (`EI`). `os_ocr` ya lo corrige:
+  medido sobre la v3, cambia 8.333 de 4,96 M oraciones y las palabras sospechosas bajan de 10.088 a 143 (casi todas
+  apellidos reales: `McIntyre`, `McIntosh`)
+- [ ] Regenerar con el filtro de OCR (v4): limpieza, ventanas, tokens y RF. Mientras tanto, la v3 y `instancias-v1`
+  tienen esos errores
 - [ ] Atributos a mano del RF (a.ii) y, más adelante, atributos de las palabras vecinas
 - [ ] Lector del CSV de test de la cátedra (palabras por `##`) y escritor del CSV de predicciones
