@@ -56,8 +56,13 @@ Todos los filtros están en `scripts/filtros.py`. Probados sobre 200.000 líneas
 4. Completar el `¿` con la regla segura: se pone al principio de la oración solo si no hay `,`, `:` ni `;` antes del
    `?`; si hay, se descarta la línea. Acierta el ~97,5 %. Ninguna oración se corta después de abreviaturas (`Sra.`,
    `Dr.`) ni de iniciales.
-5. Descartar líneas con distinta cantidad de `¿` y de preguntas, con más del 50 % de las palabras en mayúscula o sin
-   letras.
+5. Descartar líneas con distinta cantidad de `¿` y de preguntas, con más del 50 % de las palabras en mayúscula (se
+   cuentan las de 2 letras o más, para no perder siglas sueltas como `El FBI.`) o sin letras.
+6. Partir en oraciones (`partir_oraciones`): `?` y `!` siempre cortan; el `.` solo si le sigue un espacio y una
+   mayúscula, un signo de apertura o un guion, o si es el final. Así no corta en `300.000`, `uds. que` ni `cosa... que`,
+   ni después de abreviaturas (`Sra.`, `Dr.`, `etc.`, lista `ABREVIATURAS`) o de iniciales (`D.B. Cooper`). Las comillas
+   o paréntesis que cierran justo después del signo quedan con la oración.
+7. Descartar los documentos que quedan con menos de 10 palabras.
 
 **Específicos de OpenSubtitles** (las tasas son porcentaje de líneas)
 
@@ -72,8 +77,21 @@ Todos los filtros están en `scripts/filtros.py`. Probados sobre 200.000 líneas
 | Créditos y canciones | `Subtitulado por…`, `♪` | 0,22 % descartadas |
 | `¿` y `?` desbalanceados | preguntas cortadas | 0,10 % descartadas |
 
-Además, en OpenSubtitles se sacan las marcas (`<i>`, `{\an8}`, `[RISAS]`), las etiquetas de orador (`JUAN:`) y los
-errores de OCR (`Mon¡que` → `Monique`), y se unen las oraciones partidas entre subtítulos.
+Además, en OpenSubtitles:
+
+- Se sacan las marcas (`<i>`, `{\an8}`, `[RISAS]`), las acotaciones en mayúscula entre paréntesis (`(EN INGLÉS)`), las
+  etiquetas de orador en mayúscula (`JUAN:`) y los errores de OCR (`Mon¡que` → `Monique`).
+- Se descartan como canciones las líneas con `♪`, `♫` o `#`, o que empiezan o terminan con `*`; y como créditos las que
+  mencionan subtítulos, traducción, sincronización o una URL, y los créditos entre corchetes (`[ TheSubFactory
+  Presenta: ]`).
+- Se unen las oraciones partidas entre subtítulos: si una línea no termina en `. ? !` (o termina en `...`) y la
+  siguiente empieza en minúscula, se juntan; los `...` de la unión y los del principio de línea (`...y entonces`) se
+  sacan.
+- Orden: primero la limpieza de cada línea, después colapsar repetidas y unir partidas, y recién ahí completar el `¿`,
+  el balance y las mayúsculas, sobre las oraciones ya unidas.
+- **No** se filtran las líneas cortas (< 4 palabras, el 40 % de las líneas), aunque se había sugerido en el análisis
+  exploratorio: como las ventanas juntan oraciones seguidas, las frases cortas aportan contexto de diálogo y no quedan
+  como instancias sueltas.
 
 **Específicos de TED:** descartar las 4 líneas de metadatos después de cada URL (resumen, tags, número y título).
 
@@ -90,6 +108,12 @@ errores de OCR (`Mon¡que` → `Monique`), y se unen las oraciones partidas entr
 **Prosa en general (todos menos OpenSubtitles):** sacar entidades HTML (`&quot;`, 1,8 % de las líneas de Europarl) y
 signos de cierre sueltos al principio (`) Señora Presidenta`), y descartar las líneas que no terminan en `. ? ! …`
 (títulos, encabezados, `Ejemplos:`). Después de partir en oraciones se descartan las que no tienen letras (`.`, `1.`).
+
+**Específicos de all_wikis:** cada slot de 1 MB se empieza a leer en el primer límite de artículo (línea vacía) y se
+leen 1500 líneas; el último artículo del slot se descarta porque queda cortado.
+
+**Pendiente en Europarl:** las marcas de orador (`Verts/ALE. -`), detectadas en el análisis exploratorio, todavía no
+tienen filtro.
 
 ## Documentos, duplicados y división
 
@@ -238,6 +262,7 @@ Todo `data/` va en `.gitignore`: se regenera con los scripts y las semillas del 
   entre splits).
 - [x] Filtros propios de ln y de prosa en general
 - [ ] Etiquetas de orador en TED con mayúscula y minúscula (`Sasa Vicinic: Es un gran video`): hoy quedan
+- [ ] Marcas de orador en Europarl (`Verts/ALE. -`)
 - [ ] Pasar el notebook de TED a `scripts/filtros.py`
 - [x] Agregar `data/` al `.gitignore`
 - [ ] Revisar las "palabras raras" (pendiente desde antes)
