@@ -1,0 +1,30 @@
+[project]
+name = "tp2-puntuacion"
+version = "0.1.0"
+description = "TP II de Aprendizaje Automático: puntuación y capitalización en español con embeddings estáticos de mBERT"
+readme = "CLAUDE.md"
+requires-python = ">=3.12"
+dependencies = [
+    # datos y limpieza (scripts/limpiar.py, filtros.py, armar_instancias.py)
+    "ftfy>=6.3",
+    "numpy>=2.0",
+    "pandas>=2.2",
+    "pyarrow>=18.0",
+    # tokenizador y embeddings de mBERT (scripts/tokenizar.py, notebooks/pruebas_bert_local.ipynb)
+    "transformers>=4.45",
+    "torch>=2.5",
+    # modelos clásicos (RF de la consigna)
+    "scikit-learn>=1.5",
+    # notebooks
+    "matplotlib>=3.9",
+    "requests>=2.32",
+    "pyreadr>=0.5",
+    "ipykernel>=6.29",
+    "ipywidgets>=8.1",
+    "jupyter>=1.1",
+    "nbconvert>=7.16",
+    "nbformat>=5.10",
+]
+
+[tool.uv]
+package = false   # es un proyecto de scripts y notebooks, no un paquete instalable
