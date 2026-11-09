@@ -7,6 +7,8 @@ import html
 import re
 import unicodedata
 
+import ftfy  # pip install ftfy
+
 # ---------------------------------------------------------------------------------------------
 # Comunes a todos los corpus
 # ---------------------------------------------------------------------------------------------
@@ -24,9 +26,16 @@ _NO_ABREV = "".join(rf"(?<!\b{a})" for a in ABREVIATURAS) + rf"(?<!\b[{MAYUS}])"
 FIN_ORACION = re.compile(rf"[?!]+[.]*|{_NO_ABREV}\.+(?=\s+[{MAYUS}¿¡\"“«\-–—]|\s*$)")
 
 
+# Mojibake: controles C1 que en realidad son cp1252 ('\x85' = '…', '\x93' '\x94' = comillas, '\x96' = '–') o UTF-8
+# decodificado dos veces ('canciÃ³n', 'â€œ'). `ftfy` se corre solo en esas líneas (es lento) y antes de colapsar
+# espacios: '\x85' cuenta como espacio y se perderían los '…'.
+_MOJIBAKE = re.compile(r"[\x80-\x9f]|[ÃÂ][\x80-\xbf]|â€")
+
+
 def normalizar(s):
-    """NFC y espacios colapsados."""
-    s = s.replace("\x96", "–").replace("\x97", "—")   # guiones en cp1252 mal decodificados
+    """Arregla el mojibake (ftfy), NFC y espacios colapsados."""
+    if _MOJIBAKE.search(s):
+        s = ftfy.fix_text(s, uncurl_quotes=False)
     return re.sub(r"\s+", " ", unicodedata.normalize("NFC", s)).strip()
 
 

@@ -5,6 +5,11 @@ para que el análisis, el armado de instancias y el entrenamiento usen exactamen
 
 El texto limpio (nivel 1) conserva los signos originales; el mapeo de los signos fuera del esquema
 (`!` -> `.`, `;` -> nada, ...) se aplica acá, al etiquetar. Los `...` dependen del contexto (ver `suspensivos`).
+
+Puntos dentro de una palabra (ver docs/plan_datos.md, "Puntos dentro de las palabras"):
+- entre dos letras separan palabras, y cada una lleva su signo: 'EE.UU.' -> 'ee' (.) 'uu' (.), 'cosa...que' -> 'cosa'
+  (regla de los '...') 'que';
+- entre dos dígitos pasan a coma en la entrada del modelo y no llevan etiqueta: '40.000' -> '40,000'.
 """
 import re
 from collections import Counter
@@ -26,14 +31,17 @@ MAPEO = {
 APERTURA = set("¿¡«“‘([{„")
 _SIGNOS = re.compile(r"\.{2,}|[\W_]")
 _PARTES = re.compile(r"^([\W_]*)(.*?)([\W_]*)$", re.S)
+_PUNTO_ENTRE_LETRAS = re.compile(r"(?<=[^\W\d_])(\.+)(?=[^\W\d_])")   # 'EE.UU', 'a.m', 'cosa...que'
+_PUNTO_ENTRE_DIGITOS = re.compile(r"(?<=\d)\.(?=\d)")                 # '40.000', '3.5'
 
 
 def signos(s):
-    """Signos de un pedazo de texto, de a uno; '..' y '...' (o más) cuentan como un solo signo."""
+    """Signos de un pedazo de texto, de a uno. Dos o más puntos seguidos cuentan como un solo '...' ('..' casi
+    siempre son suspensivos mal tipeados)."""
     out = []
     for x in _SIGNOS.findall(s):
         if len(x) > 1:
-            x = "..." if len(x) >= 3 else ".."
+            x = "..."
         if not x.isspace():
             out.append(x)
     return out
@@ -54,17 +62,22 @@ def capitalizacion(nucleo):
 def segmentar(texto, pos_signos=None):
     """Parte el texto en palabras [prefijo, núcleo, sufijo]. Palabra = token separado por espacios con al menos un
     carácter alfanumérico. Los tokens sin alfanuméricos ('-', '...') se pegan al prefijo de la palabra siguiente si
-    tienen un signo de apertura, y si no al sufijo de la anterior. `pos_signos` (Counter) cuenta (signo, posición)."""
+    tienen un signo de apertura, y si no al sufijo de la anterior. Un punto entre dos letras parte el token en varias
+    palabras ('EE.UU.' -> 'EE' + '.', 'UU' + '.'). `pos_signos` (Counter) cuenta (signo, posición)."""
     palabras, pendiente = [], []
     for t in texto.split():
         if any(c.isalnum() for c in t):
             pre_s, nucleo, suf_s = _PARTES.match(t).groups()
-            pre, suf = signos(pre_s), signos(suf_s)
+            partes = _PUNTO_ENTRE_LETRAS.split(nucleo)          # [palabra, puntos, palabra, puntos, ..., palabra]
+            nucleos = partes[0::2]
+            sufijos = [signos(p) for p in partes[1::2]] + [signos(suf_s)]
+            pre = signos(pre_s)
             if pos_signos is not None:
                 pos_signos.update((s, "inicio") for s in pre)
-                pos_signos.update((s, "final") for s in suf)
-                pos_signos.update((s, "medio") for s in signos(nucleo))
-            palabras.append([pendiente + pre, nucleo, suf])
+                pos_signos.update((s, "final") for suf in sufijos for s in suf)
+                pos_signos.update((s, "medio") for n in nucleos for s in signos(n))
+            for k, (n, suf) in enumerate(zip(nucleos, sufijos)):
+                palabras.append([pendiente + pre if k == 0 else [], n, suf])
             pendiente = []
         else:
             ss = signos(t)
@@ -117,12 +130,13 @@ def etiquetas_palabra(pre, suf, mapeo=MAPEO, nucleo="", siguiente=None):
 
 def etiquetar(texto, mapeo=MAPEO):
     """Lista de (palabra en minúscula y sin signos, inicial, final, capitalización): lo que ve el modelo y lo que
-    tiene que predecir. El texto de entrada del test es ' '.join(p for p, *_ in etiquetar(texto))."""
+    tiene que predecir. El texto de entrada del test es ' '.join(p for p, *_ in etiquetar(texto)).
+    En los números el punto interno pasa a coma ('40.000' -> '40,000')."""
     out, palabras = [], segmentar(texto)
     for k, (pre, nucleo, suf) in enumerate(palabras):
         siguiente = palabras[k + 1][1] if k + 1 < len(palabras) else None
         ini, fin = etiquetas_palabra(pre, suf, mapeo, nucleo, siguiente)
-        out.append((nucleo.lower(), ini, fin, capitalizacion(nucleo)))
+        out.append((_PUNTO_ENTRE_DIGITOS.sub(",", nucleo.lower()), ini, fin, capitalizacion(nucleo)))
     return out
 
 
@@ -145,4 +159,15 @@ if __name__ == "__main__":
     assert reconstruir(etiquetar("Tuve que hacer una... cosa.")) == "Tuve que hacer una cosa."
     assert reconstruir(etiquetar("Tres... tres días... Y entonces...")) == "Tres tres días. Y entonces."
     assert reconstruir(etiquetar("¿Por papá...?")) == "¿Por papá?"
+    # '..' = '...'
+    assert reconstruir(etiquetar("Bueno.. ya veremos.. Chau..")) == "Bueno, ya veremos. Chau."
+    # puntos entre letras: palabras separadas, cada una con su '.'; las abreviaturas llevan '.'
+    assert etiquetar("de EE.UU. con")[1:3] == [("ee", "vacío", ".", 3), ("uu", "vacío", ".", 3)]
+    assert reconstruir(etiquetar("El Sr. Pérez llegó a EE.UU, a las 8 a.m. y dijo: no.")) \
+        == "El Sr. Pérez llegó a EE. UU, a las 8 a. m. y dijo no."
+    assert reconstruir(etiquetar("Era una cosa...que no sé.")) == "Era una cosa, que no sé."
+    # puntos entre dígitos: coma en la entrada, sin etiqueta
+    assert etiquetar("Pagó 40.000 pesos, o 3.5 mil.")[1] == ("40,000", "vacío", "vacío", 0)
+    assert etiquetar("Pagó 3.5.")[1] == ("3,5", "vacío", ".", 0)
+    assert [p for p, *_ in etiquetar("Lo vi en McDonald's ayer.")] == ["lo", "vi", "en", "mcdonald's", "ayer"]
     print("ok")

@@ -3,7 +3,8 @@ import os
 import shutil
 import tarfile
 
-DEFAULT_OUT_DIR = os.path.join("spanish-corpora", "raw")
+# ln.txt (La Nación) no viene en el tar: se baja aparte y se copia a data/raw/.
+DEFAULT_OUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "raw")
 
 WANTED = {
     "TED.txt",

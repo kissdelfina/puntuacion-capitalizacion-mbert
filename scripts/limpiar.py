@@ -7,8 +7,9 @@
 Salida en data/processed/limpio/:
     {corpus}.jsonl  -> {"doc_id", "corpus", "grupo", "oraciones": [...]}
                        `grupo` es la unidad de división train/val/test (ver docs/plan_datos.md)
-    resumen.json    -> conteos por corpus (documentos, oraciones, palabras, descartes por paso)
-    os_bloques_descartados.txt -> slots de OpenSubtitles descartados por duplicados
+    resumen_{corpus}.json -> conteos (documentos, oraciones, palabras, descartes por paso)
+    os_bloques.tsv  -> índice de bloques de OpenSubtitles (offset, huellas, ya vistas, conservado), de la pasada
+                       previa de duplicados; si ya existe para el mismo archivo crudo se reusa
 
 Los archivos de data/raw/ se leen en streaming o por posiciones al azar; nunca se cargan enteros ni se modifican.
 """
@@ -35,16 +36,20 @@ SEED = 42
 PRESUPUESTO_TRAIN = 25_000_000   # palabras de train
 FRACCION_TRAIN = 0.9
 POOL = 2.0                       # se limpia el doble de lo necesario, para poder estratificar las ventanas
-PESOS = {"OpenSubtitles": 0.35, "ln": 0.15, "all_wikis": 0.15, "TED": 0.10,
+# TED se usa entero y no llega al 10 % (~2,1 M de palabras de train de 25 M): lo que falta va a OpenSubtitles,
+# que es la otra fuente de preguntas.
+PESOS = {"OpenSubtitles": 0.365, "ln": 0.15, "all_wikis": 0.15, "TED": 0.085,
          "Europarl": 0.10, "GlobalVoices": 0.10, "NewsCommentary": 0.05}
 ARCHIVOS = {"OpenSubtitles": "OpenSubtitles2018.txt", "ln": "ln.txt", "all_wikis": "all_wikis.txt",
             "TED": "TED.txt", "Europarl": "Europarl.txt", "GlobalVoices": "GlobalVoices.txt",
             "NewsCommentary": "NewsCommentary11.txt"}
 
-SLOT = 1 << 20                   # 1 MB: unidad de muestreo (y de división) en los corpus grandes
+SLOT = 1 << 20                   # 1 MB: unidad de muestreo de all_wikis y de división en los corpus grandes
 LINEAS_POR_BLOQUE_OS = 1000
+MUESTREO_HUELLAS_OS = 8          # se guarda 1 de cada 8 huellas (hash % 8 == 0)
+SLOTS_POR_GRUPO_OS = 20          # grupo de división de OpenSubtitles: 20 MB seguidos (~600 mil líneas)
 LINEAS_POR_SLOT_WIKI = 1500
-MAX_LINEAS_DOC = 1000            # documentos más largos se parten (división más fina)
+MAX_LINEAS_DOC = 1000            # documentos más largos se parten en varios (con el mismo grupo: no cambia la división)
 MIN_PALABRAS_DOC = 10
 UMBRAL_DUP_OS = 0.5
 LN_MIN_REPETICIONES = 20         # un párrafo idéntico en 20+ artículos de ln es texto fijo
@@ -161,41 +166,85 @@ def docs_wikis(ruta, rng):
 _NO_LETRA = re.compile(r"[^a-záéíóúüñ ]")
 
 
-def huellas(lineas):
-    """Hashes de las líneas 'distintivas' (>= 25 letras, normalizadas): sirven para detectar películas repetidas."""
-    out = []
-    for l in lineas:
-        s = " ".join(_NO_LETRA.sub("", l.lower()).split())
-        if len(s) >= 25:
-            out.append(zlib.crc32(s.encode()))
-    return out
+def huella(linea):
+    """Hash de una línea 'distintiva' (>= 25 caracteres normalizados: minúsculas, letras y espacios), o None.
+    Solo se guarda 1 de cada MUESTREO_HUELLAS_OS (hash % 8 == 0): alcanza para decidir el bloque y ocupa 8 veces menos."""
+    if len(linea) < 25:
+        return None
+    s = " ".join(_NO_LETRA.sub("", linea.lower()).split())
+    if len(s) < 25:
+        return None
+    h = zlib.crc32(s.encode())
+    return h if h % MUESTREO_HUELLAS_OS == 0 else None
+
+
+def os_indice_bloques(ruta):
+    """Pasada previa por OpenSubtitles entero, en orden y en streaming: lo parte en bloques de 1000 líneas y descarta
+    un bloque si más del 50 % de sus huellas ya aparecieron en un bloque anterior (otra versión de la misma película).
+    Devuelve [(offset en bytes, huellas, ya vistas, conservado)] y lo guarda en os_bloques.tsv para no repetirlo."""
+    cache, cabecera = SALIDA / "os_bloques.tsv", f"# {ruta.name} {os.path.getsize(ruta)}"
+    if cache.exists():
+        with open(cache, encoding="utf-8") as f:
+            if f.readline().rstrip("\n") == cabecera:
+                next(f)
+                return [tuple(map(int, l.split("\t"))) for l in f]
+    vistos, bloques, t0 = set(), [], time.time()
+
+    def cerrar(offset, hs):
+        n_vistas = sum(h in vistos for h in hs)
+        conservado = not (hs and n_vistas / len(hs) > UMBRAL_DUP_OS)
+        if conservado:
+            vistos.update(hs)
+        bloques.append((offset, len(hs), n_vistas, int(conservado)))
+
+    with open(ruta, "rb") as f:
+        offset, inicio, n, hs, proximo_aviso = 0, 0, 0, [], 1 << 30
+        for b in f:
+            if (h := huella(b.decode("utf-8", "replace"))) is not None:
+                hs.append(h)
+            offset += len(b)
+            n += 1
+            if n == LINEAS_POR_BLOQUE_OS:
+                cerrar(inicio, hs)
+                inicio, n, hs = offset, 0, []
+            if offset >= proximo_aviso:
+                descartados = sum(not c for *_, c in bloques)
+                print(f"  dedup OpenSubtitles: {offset / 1e9:.1f} GB, {len(bloques):,} bloques, "
+                      f"{descartados:,} descartados ({time.time() - t0:.0f}s)", flush=True)
+                proximo_aviso += 1 << 30
+        if n:
+            cerrar(inicio, hs)
+    with open(cache, "w", encoding="utf-8") as f:
+        f.write(cabecera + "\noffset\thuellas\tvistas\tconservado\n")
+        f.writelines("\t".join(map(str, b)) + "\n" for b in bloques)
+    return bloques
 
 
 def docs_os(ruta, rng, reg):
-    """OpenSubtitles por slots de 1 MB al azar: un bloque de 1000 líneas por slot. Se descarta el bloque si más del
-    50 % de sus líneas distintivas ya aparecieron en un bloque anterior (otra versión de la misma película).
-    El bloque se corta en documentos en cada línea de créditos (cambio probable de película)."""
-    vistos = set()
+    """OpenSubtitles: bloques de 1000 líneas al azar entre los que pasaron la pasada de duplicados
+    (`os_indice_bloques`). El bloque se corta en documentos en cada línea de créditos (cambio probable de película).
+    El grupo de división son 20 slots de 1 MB seguidos, para que las versiones cercanas de una película caigan juntas."""
+    SALIDA.mkdir(parents=True, exist_ok=True)
+    bloques = os_indice_bloques(ruta)
+    reg["os_bloques_total"] = len(bloques)
+    reg["os_bloques_duplicados"] = sum(not c for *_, c in bloques)
+    conservados = [(i, offset) for i, (offset, *_, c) in enumerate(bloques) if c]
+    rng.shuffle(conservados)
     with open(ruta, "rb") as f:
-        for slot in slots_al_azar(ruta, rng):
-            f.seek(slot * SLOT)
-            f.readline()
+        for i, offset in conservados:
+            f.seek(offset)
             lineas = [f.readline().decode("utf-8", "replace").rstrip("\r\n") for _ in range(LINEAS_POR_BLOQUE_OS)]
-            hs = huellas(lineas)
-            if hs and sum(h in vistos for h in hs) / len(hs) > UMBRAL_DUP_OS:
-                reg["os_slots_duplicados"].append(slot)
-                continue
-            vistos.update(hs)
+            grupo = f"os-g{offset // SLOT // SLOTS_POR_GRUPO_OS}"
             actual, k = [], 0
             for l in lineas:
                 if F._CREDITOS.search(l):
                     if actual:
-                        yield f"os-s{slot}-{k}", f"os-s{slot}", actual
+                        yield f"os-b{i}-{k}", grupo, actual
                         actual, k = [], k + 1
                 else:
                     actual.append(l)
             if actual:
-                yield f"os-s{slot}-{k}", f"os-s{slot}", actual
+                yield f"os-b{i}-{k}", grupo, actual
 
 
 # ---------------------------------------------------------------------------------------------
@@ -238,7 +287,7 @@ def procesar(corpus, escala):
     ruta = RAW / ARCHIVOS[corpus]
     rng = random.Random(f"{SEED}-{corpus}")
     objetivo = palabras_objetivo(corpus, escala)
-    reg = {"lineas_entrada": 0, "lineas_salida": 0, "descartes": Counter(), "os_slots_duplicados": []}
+    reg = {"lineas_entrada": 0, "lineas_salida": 0, "descartes": Counter()}
 
     if corpus == "OpenSubtitles":
         docs, limpiar, p = docs_os(ruta, rng, reg), limpiar_os, 1.0
@@ -278,14 +327,12 @@ def procesar(corpus, escala):
                       flush=True)
     tmp.replace(SALIDA / f"{corpus}.jsonl")
 
-    if corpus == "OpenSubtitles":
-        (SALIDA / "os_bloques_descartados.txt").write_text(
-            "\n".join(map(str, sorted(reg["os_slots_duplicados"]))), encoding="utf-8")
     resumen = {"objetivo_palabras": objetivo, "palabras": n_pal, "documentos": n_docs, "oraciones": n_or,
                "palabras_por_oracion": round(n_pal / max(n_or, 1), 2),
                "lineas_entrada": reg["lineas_entrada"], "lineas_salida": reg["lineas_salida"],
                "descartes": dict(reg["descartes"].most_common()),
-               "os_bloques_duplicados": len(reg["os_slots_duplicados"]),
+               "os_bloques_total": reg.get("os_bloques_total"),
+               "os_bloques_duplicados": reg.get("os_bloques_duplicados"),
                "prob_documento": round(p, 4), "segundos": round(time.time() - t0), "escala": escala}
     print(f"{corpus}: {n_docs:,} docs, {n_or:,} oraciones, {n_pal:,} palabras en {resumen['segundos']}s", flush=True)
     return resumen

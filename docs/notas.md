@@ -1,8 +1,8 @@
-# Notas, decisiones pendientes e ideas — TP II
+# Notas y decisiones abiertas — TP II
 
-Documento de trabajo. Junta lo que salió del análisis exploratorio
-(`notebooks/analisis_distribucion_clases.ipynb`) y de las pruebas con mBERT
-(`notebooks/pruebas_bert_local.ipynb`), y lo que todavía hay que decidir.
+Documento de trabajo: resumen de la consigna, lo verificado con mBERT y lo que **todavía** hay que decidir. Lo ya
+decidido sobre los datos (corpus, filtros, duplicados, división, instancias, mapeo de signos) está en
+`docs/plan_datos.md`.
 
 ## Resumen de la consigna
 
@@ -35,87 +35,56 @@ Documento de trabajo. Junta lo que salió del análisis exploratorio
   con el tokenizador real (`me gu ##star ##ía ir … nasa`). Es ilustrativo; las etiquetas esperadas no cambian.
 - La tabla de embeddings (119.547 × 768, 367 MB) está en `data/processed/mbert_word_embeddings.npy`. Con eso
   alcanza para RF y RNN (`nn.Embedding.from_pretrained(..., freeze=True)`), sin cargar `BertModel`.
+- El ejemplo de la consigna conserva el apóstrofo dentro de la palabra (`mcdonald's` → `m ##c ##dona ##ld ' s`): la
+  entrada del test probablemente conserva los signos internos. Por eso el modelo se entrena con ellos (ver "Puntos
+  dentro de las palabras" en `plan_datos.md`).
 
-## Decisiones pendientes
+## Preguntas para los docentes
+
+- **¿Cómo agrupan los tokens en palabras para evaluar?** Hay palabras donde un token que no es el primero no empieza
+  con `##` (`mcdonald's`, `40,000`, `estado-nación`). Si el evaluador agrupa por `##`, la puntuación final y la
+  capitalización de esas palabras podrían caer en el token equivocado.
+- **¿Las abreviaturas llevan `.` en sus etiquetas?** Nosotros sí se lo ponemos (`Sr.`, `EE.UU.` → `ee` `.` `uu` `.`).
+- **¿Cómo vienen los números y las siglas en el texto de entrada?** (`40.000`, `40000`, `ee.uu`, `ee uu`). Nosotros
+  entrenamos con el punto de los números pasado a coma y las siglas partidas en palabras.
+
+## Decisiones abiertas
 
 ### Puntuación
 
-- **Columnas separadas.** Como `punt_inicial` y `punt_final` son columnas distintas, `¿Qué?` **no** es un
-  conflicto (lleva `¿` y `?`). Los conflictos reales quedan solo dentro de la puntuación final: `W.,`
-  (abreviatura + coma, ej. `EE.UU.,`), `W?,`, `W?".`. Son muy pocos (≲ 0,05 % de las palabras). Hoy se
-  resuelven con la prioridad `? > . > ,`; hay que confirmar esa regla.
-- **Mapeo de signos fuera del esquema.** Propuesta actual: `!`, `…` y `...` → `.`; `¡`, `;`, `:`, comillas y
-  paréntesis → nada. Falta decidir:
-  - `:` es frecuente en GlobalVoices (9,4 cada 1000 palabras; 8,8 % de sus líneas terminan en `:`);
-  - `;` cumple un rol parecido a la coma o al punto.
-  - `¡…!` → `.` hace que las exclamaciones cuenten como oraciones normales.
-- **Abreviaturas.** El `.` de la consigna es "división de oraciones", pero muchos `.` a mitad de línea son
-  abreviaturas (`EE.UU.`, `Sr.`, `Dr.`). Después de un `.` interno, la palabra siguiente va con mayúscula solo
-  en el 26 % de los casos en NewsCommentary y en el 35 % en GlobalVoices, contra el 96 % en `ln`. Opciones:
-  - no etiquetar como `.` las abreviaturas conocidas;
-  - etiquetarlas igual;
-  - filtrar las líneas que las tengan.
+- **`:` y `;`.** Hoy no llevan etiqueta y quedan así por ahora: no hay problema en que aparezcan dentro de una frase.
+  El texto limpio los conserva, así que cambiarlos después es tocar `MAPEO` en `scripts/etiquetas.py`. Dato para
+  decidir: `:` es frecuente en GlobalVoices (9,4 cada 1000 palabras; 8,8 % de sus líneas terminan en `:`).
+- **`¡…!` → `.`** hace que las exclamaciones cuenten como oraciones normales. Revisar con los resultados.
 
-### Palabras "raras" (a resolver más adelante)
+### Palabras "raras"
 
-- **Palabras partidas**: palabras donde algún token después del primero no empieza con `##`. Son entre el
-  0,1 % y el 1,2 % de las palabras, según el corpus. Ejemplos:
-  - números: `40.000`, `2.0`;
-  - guiones: `estado-nación`, `6-3`;
-  - abreviaturas: `ee.uu` → `ee . u ##u`;
-  - apóstrofes: `mcdonald's` → `m ##c ##dona ##ld ' s`;
-  - entidades HTML: `&#160;`.
-- **Problema.** Desde los tokens solos no se puede saber dónde empieza cada palabra, y la evaluación es a
-  nivel palabra. Si el evaluador agrupa por `##`, la puntuación final y la capitalización de estas palabras
-  podrían caer en el token equivocado. **Preguntar a los docentes cómo agrupan tokens en palabras para
-  evaluar.**
-- Mientras tanto, conviene que el modelo aprenda a nivel token tal como lo pide la consigna: `?` en el último
-  token, capitalización en todos.
+Ya resuelto: los puntos dentro de las palabras (siglas, abreviaturas, números; ver `plan_datos.md`). Falta:
+
+- **Guiones** (`estado-nación`, `6-3`) y **apóstrofos** (`mcdonald's`): quedan como una palabra con el signo adentro.
 - **Capitalización 2** (`McDonald's`, `iPhone`): la consigna sugiere un diccionario de formas vistas en
   entrenamiento. Falta definir qué hacer con las palabras no vistas.
+- Mientras tanto, el modelo aprende a nivel token tal como lo pide la consigna: `?` en el último token,
+  capitalización en todos.
 
-### Datos y preprocesamiento
+### Modelado
 
-- **Instancias con varias oraciones.** La evaluación puede traer varias oraciones por instancia, pero casi
-  todos los corpus vienen de a una oración por línea. Si se entrena con líneas sueltas, el `.` queda siempre
-  al final y el modelo puede aprender la *posición* en vez del corte. Idea: armar las instancias de
-  entrenamiento concatenando líneas consecutivas (el muestreo por bloques conserva el orden) y cortando
-  ventanas de largo variable, también en medio de una oración.
-- **Largo de secuencia.** La mediana es de 6 a 33 tokens por línea según el corpus, pero los párrafos de `ln`
-  tienen p95 = 180 y máximo 462 → hay que truncar o partir en ventanas.
 - **Embeddings "cased" con entrada en minúscula.** El modelo solo ve tokens en minúscula, y `presidente` y
-  `Presidente` tienen vectores distintos. Hay palabras comunes que no son un token entero (`hola` →
-  `hol ##a`), así que el embedding de una palabra puede depender mucho de sus subtokens. Para el RF (a.i) se
-  usa el promedio de los tokens de la palabra.
-- **Desbalance + F1 macro.** Las clases raras pesan igual que las comunes: `¿` 0,23 %, `?` 0,27 %,
-  capitalización 2 0,14 %, capitalización 3 0,57 %. Opciones: pesos de clase en la pérdida, sobremuestreo de
-  líneas con preguntas, umbrales por clase.
-- **Fuentes por clase.** Las preguntas salen sobre todo de OpenSubtitles (~10× el resto) y de TED.
-  Europarl, NewsCommentary y `ln` dan `,` y `.` limpios. all_wikis y GlobalVoices son los que más
-  capitalización 2 y 3 tienen.
-- **Filtros sugeridos** (detalle en las conclusiones del análisis exploratorio):
-  - OpenSubtitles: quitar el guion de diálogo; filtrar las líneas con < 4 palabras (son el 40 %) y las que
-    tienen distinta cantidad de `¿` y `?`.
-  - GlobalVoices: títulos (el 18 % de las líneas no termina en `. ? !`).
-  - TED: metadatos (URLs, tags, números de charla).
-  - Europarl y NewsCommentary: entidades HTML → `html.unescape`. Europarl además tiene marcas de orador
-    (`Verts/ALE. -`).
-  - `ln`:
-    - texto fijo cortado al final del ~83 % de los artículos ("Conforme a los criterios de");
-    - encabezados de lotería y firmas de agencia;
-    - mojibake cp1252 (caracteres de control C1 en lugar de `– ’ “ ” —`);
-    - hay que separar los párrafos en oraciones.
+  `Presidente` tienen vectores distintos. Hay palabras comunes que no son un token entero (`hola` → `hol ##a`), así
+  que el embedding de una palabra puede depender mucho de sus subtokens. Para el RF (a.i) se usa el promedio de los
+  tokens de la palabra.
+- **Desbalance + F1 macro.** Las clases raras pesan igual que las comunes. En la mezcla de train (antes del muestreo
+  estratificado): `¿` 1,3 %, `?` 1,3 %, capitalización 2 0,12 %, capitalización 3 0,37 %
+  (`resultados/analisis_datos_limpios/4_distribucion_mapeada_pct.csv`). Opciones: pesos de clase en la pérdida,
+  sobremuestreo, umbrales por clase.
+- **Compartir pesos entre tareas** (pregunta del póster): comparar un modelo multitarea (un encoder y tres cabezas)
+  contra tres modelos separados. El benchmark del notebook de pruebas ya usa la versión multitarea. Diagramas en
+  `docs/diagramas/`.
+- **Pesos por corpus:** ajustarlos con la validación por corpus una vez que haya modelos.
 
-## Modelos e infraestructura
+## Infraestructura
 
-- **Compartir pesos entre tareas** (pregunta del póster): comparar un modelo multitarea (un encoder y tres
-  cabezas) contra tres modelos separados. El benchmark del notebook de pruebas ya usa la versión multitarea.
 - **CPU local** (i5-1235U, 24 GB, sin GPU): LSTM de 128 ≈ 24–39 mil tokens/s entrenando; BiLSTM de 256 ≈
   6,5–8 mil. Una época con ~1 M de líneas tardaría entre ~20 min y ~1,5 h. Local sirve para depurar y para
   experimentos con subconjuntos; los entrenamientos completos, en Colab con GPU.
-- **Entorno**: Python 3.14, torch 2.12 (CPU), transformers 5.22.
-
-## Pendientes de mantenimiento
-
-- `Trabajo Practico II/data/` no está en `.gitignore`: tiene ~15 GB de datos crudos y el `.npy` de 367 MB.
-  Hay que excluirlo antes de commitear.
+- **Entorno**: Python 3.14, torch 2.12 (CPU), transformers 5.22, `ftfy` (lo usa `scripts/filtros.py`).
