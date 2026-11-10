@@ -1,8 +1,11 @@
-"""RNN unidireccional multitarea (modelo b): embedding de mBERT congelado -> LSTM -> 3 cabezas (ver docs/plan_RNN_uni.md).
+"""RNN multitarea (modelos b y c): embedding de mBERT congelado -> [proyección] -> LSTM (uni o bidireccional) ->
+3 cabezas, lineales o MLP (ver docs/plan_RNN_uni.md y docs/plan_biRNN.md).
 
     uv run python scripts/rnn.py --nombre prueba --escala 0.05 --epocas 1          # prueba del pipeline
     uv run python scripts/rnn.py --nombre c0_lr1e-3 --lr 1e-3 --epocas 3 --paciencia 0 --sin-plateau
     uv run python scripts/rnn.py --nombre c1_base --desde c0_lr1e-3                 # sigue desde otro modelo
+    uv run python scripts/rnn.py --nombre B4 --bidireccional --capas 2 --proyeccion 256 --cabezas mlp --dropout 0
+    (las corridas B0–B6 de la bidireccional las corre en cadena scripts/correr_birnn.py)
 
 Entrada: data/processed/tokens/{train,val}.parquet, data/processed/mbert_word_embeddings.npy y el conjunto común de
 evaluación (data/processed/rf/val_palabras.parquet, lo genera scripts/armar_rf.py).
@@ -121,16 +124,41 @@ class Split:
 # ---------------------------------------------------------------- modelo
 
 class RNNMultitarea(nn.Module):
-    def __init__(self, E, h=256, capas=1, dropout=0.2, celda="lstm"):
+    """Embedding congelado -> [proyección] -> LSTM/GRU (uni o bidireccional) -> dropout -> 3 cabezas (lineales o MLP)."""
+
+    def __init__(self, E, h=256, capas=1, dropout=0.2, celda="lstm", bidireccional=False, proyeccion=0,
+                 cabezas="lineal"):
         super().__init__()
         self.emb = nn.Embedding.from_pretrained(torch.from_numpy(E), freeze=True, padding_idx=0)
+        d_in = E.shape[1]
+        self.proy = None
+        if proyeccion:
+            self.proy = nn.Sequential(nn.Linear(d_in, proyeccion), nn.LayerNorm(proyeccion))
+            d_in = proyeccion
         rnn = {"lstm": nn.LSTM, "gru": nn.GRU}[celda]
-        self.rnn = rnn(E.shape[1], h, num_layers=capas, batch_first=True, dropout=dropout if capas > 1 else 0)
+        self.bidireccional = bidireccional
+        self.rnn = rnn(d_in, h, num_layers=capas, batch_first=True, bidirectional=bidireccional,
+                       dropout=dropout if capas > 1 else 0)
         self.drop = nn.Dropout(dropout)
-        self.cabezas = nn.ModuleDict({t: nn.Linear(h, N_CLASES[t]) for t in TAREAS})
+        d_out = 2 * h if bidireccional else h
+        if cabezas == "mlp":
+            self.cabezas = nn.ModuleDict({t: nn.Sequential(nn.Linear(d_out, h), nn.ReLU(), nn.Dropout(dropout),
+                                                           nn.Linear(h, N_CLASES[t])) for t in TAREAS})
+        else:
+            self.cabezas = nn.ModuleDict({t: nn.Linear(d_out, N_CLASES[t]) for t in TAREAS})
 
-    def forward(self, x):
-        h, _ = self.rnn(self.emb(x))
+    def forward(self, x, largos=None):
+        """`largos`: tokens reales de cada ventana (incluido el shift). Hace falta en la bidireccional: la dirección
+        hacia atrás no puede empezar leyendo el padding."""
+        e = self.emb(x)
+        if self.proy is not None:
+            e = self.proy(e)
+        if self.bidireccional:
+            empaquetado = nn.utils.rnn.pack_padded_sequence(e, largos.cpu(), batch_first=True, enforce_sorted=False)
+            h, _ = self.rnn(empaquetado)
+            h, _ = nn.utils.rnn.pad_packed_sequence(h, batch_first=True, total_length=x.shape[1])
+        else:
+            h, _ = self.rnn(e)
         h = self.drop(h)
         return {t: c(h) for t, c in self.cabezas.items()}
 
@@ -168,7 +196,7 @@ def evaluar(modelo, split, k, idx=None, tam=1024):
                                                      for i in range(0, len(idx), tam)]
     for b in lotes:
         x, y, m, g, valido = split.batch(b, k)
-        z = recortar(modelo(x), k, y["ini"].shape[1])
+        z = recortar(modelo(x, valido.sum(1) + k), k, y["ini"].shape[1])
         for t in TAREAS:
             suma[t] += F.cross_entropy(z[t][m[t]], y[t][m[t]], reduction="sum").item()
             cuenta[t] += int(m[t].sum())
@@ -199,6 +227,9 @@ def main():
     ap.add_argument("--h", type=int, default=256)
     ap.add_argument("--capas", type=int, default=1)
     ap.add_argument("--celda", default="lstm", choices=["lstm", "gru"])
+    ap.add_argument("--bidireccional", action="store_true")
+    ap.add_argument("--proyeccion", type=int, default=0, help="Linear 768->D + LayerNorm antes de la RNN (0 = no)")
+    ap.add_argument("--cabezas", default="lineal", choices=["lineal", "mlp"])
     ap.add_argument("--k", type=int, default=0, help="shift: la salida del token t sale al leer el t+k")
     ap.add_argument("--alfa", type=float, default=0.0, help="pesos de clase (1/frecuencia)^alfa")
     ap.add_argument("--lambdas", type=float, nargs=3, default=[1, 1, 1], metavar=("INI", "FIN", "CAP"))
@@ -231,7 +262,8 @@ def main():
     print(f"datos en {time.time() - t0:.0f} s · train {train.n:,} ventanas ({train.n_tokens:,} tokens) · "
           f"val {val.n:,} · muestra de train {len(muestra_train):,} ventanas · {disp}", flush=True)
 
-    modelo = RNNMultitarea(np.load(EMB), args.h, args.capas, args.dropout, args.celda).to(disp)
+    modelo = RNNMultitarea(np.load(EMB), args.h, args.capas, args.dropout, args.celda, args.bidireccional,
+                           args.proyeccion, args.cabezas).to(disp)
     opt = torch.optim.AdamW([p for p in modelo.parameters() if p.requires_grad], lr=args.lr,
                             weight_decay=args.weight_decay)
     if args.desde:
@@ -256,8 +288,8 @@ def main():
         cuenta = {t: 0 for t in TAREAS}
         lotes = train.batches(args.batch, rng)
         for i, b in enumerate(lotes, 1):
-            x, y, m, _, _ = train.batch(b, args.k)
-            z = recortar(modelo(x), args.k, y["ini"].shape[1])
+            x, y, m, _, valido = train.batch(b, args.k)
+            z = recortar(modelo(x, valido.sum(1) + args.k), args.k, y["ini"].shape[1])
             perdida = 0
             for t in TAREAS:
                 zt, yt = z[t][m[t]], y[t][m[t]]
