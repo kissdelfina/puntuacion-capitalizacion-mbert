@@ -1,6 +1,7 @@
 """Dataset del RF (modelos a.i y a.ii): una fila por palabra, sacada de las mismas ventanas que la RNN.
 
-    python scripts/armar_rf.py
+    python scripts/armar_rf.py              # dataset completo
+    python scripts/armar_rf.py --vecinos    # agrega {split}_X_vec.npy a un dataset ya armado
 
 Entrada: data/processed/tokens/{split}.parquet, data/processed/instancias/{split}.parquet (para la palabra) y
 data/processed/mbert_word_embeddings.npy.
@@ -12,6 +13,9 @@ Salida en data/processed/rf/:
                              Sirve para mirar errores y para calcular los atributos a mano (a.ii) sobre las mismas
                              palabras.
     manifest.json            conteos por split, grupo y clase
+    {split}_X_vec.npy        float32 (N, 1536), solo con --vecinos: embedding promedio de la palabra anterior y de la
+                             siguiente dentro de la misma ventana (ceros si la palabra está en el borde). Se calcula
+                             sobre las filas ya elegidas (lee {split}_palabras.parquet), así que no cambia el muestreo.
 
 Muestreo (sin vecinos: cada palabra es un ejemplo independiente):
 - train: 500 mil palabras "más o menos balanceadas". Cada palabra va al grupo de su clase más rara (cap 2 < cap 3 <
@@ -131,10 +135,35 @@ def procesar(split, E, rng):
     return m
 
 
+def vecinos(split, E):
+    """Embeddings de la palabra anterior y la siguiente (misma ventana) para las filas de {split}_palabras.parquet."""
+    t0 = time.time()
+    t, ids, w = palabras_de(split)
+    meta = pd.read_parquet(SALIDA / f"{split}_palabras.parquet", columns=["id", "palabra_idx", "n_palabras"])
+    pos_ventana = pd.Series(np.arange(len(t)), index=t["id"].to_numpy())
+    v = pos_ventana.loc[meta["id"].to_numpy()].to_numpy()
+    inicio = np.r_[0, np.cumsum(t["n_palabras"].to_numpy())[:-1]]       # fila de w de la primera palabra de cada ventana
+    fila = inicio[v] + meta["palabra_idx"].to_numpy()
+    assert (w["ventana"].to_numpy()[fila] == v).all() and (w["palabra_idx"].to_numpy()[fila] == meta["palabra_idx"]).all()
+    X = np.zeros((len(meta), 2 * E.shape[1]), np.float32)
+    for k, (desp, hay) in enumerate([(-1, meta["palabra_idx"].to_numpy() > 0),
+                                     (+1, meta["palabra_idx"].to_numpy() < meta["n_palabras"].to_numpy() - 1)]):
+        f = fila[hay] + desp
+        X[hay, k * E.shape[1]:(k + 1) * E.shape[1]] = promedios(E, ids, w["primero"].to_numpy()[f],
+                                                                 w["ultimo"].to_numpy()[f])
+    np.save(SALIDA / f"{split}_X_vec.npy", X)
+    print(f"{split}: vecinos de {len(meta):,} palabras ({round(time.time() - t0)}s)", flush=True)
+
+
 if __name__ == "__main__":
+    import sys
     if not EMBEDDINGS.exists():
         raise SystemExit(f"Falta {EMBEDDINGS}: generarlo con scripts/extraer_embeddings.py")
     E = np.load(EMBEDDINGS)
+    if "--vecinos" in sys.argv:
+        for split in ("train", "val", "test"):
+            vecinos(split, E)
+        raise SystemExit
     SALIDA.mkdir(parents=True, exist_ok=True)
     rng = np.random.default_rng(SEED)
     manifest = {"config": {"seed": SEED, "palabras_train": PALABRAS_TRAIN, "fraccion_eval": FRACCION_EVAL,

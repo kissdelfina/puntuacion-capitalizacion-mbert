@@ -6,10 +6,12 @@ para que el análisis, el armado de instancias y el entrenamiento usen exactamen
 El texto limpio (nivel 1) conserva los signos originales; el mapeo de los signos fuera del esquema
 (`!` -> `.`, `;` -> nada, ...) se aplica acá, al etiquetar. Los `...` dependen del contexto (ver `suspensivos`).
 
-Puntos dentro de una palabra (ver docs/plan_datos.md, "Puntos dentro de las palabras"):
-- entre dos letras separan palabras, y cada una lleva su signo: 'EE.UU.' -> 'ee' (.) 'uu' (.), 'cosa...que' -> 'cosa'
-  (regla de los '...') 'que';
-- entre dos dígitos pasan a coma en la entrada del modelo y no llevan etiqueta: '40.000' -> '40,000'.
+Signos dentro de una palabra (ver docs/plan_datos.md, "Signos dentro de las palabras"):
+- entre dos letras, una racha de signos con al menos uno de puntuación (`. , ; : ? ! ¿ ¡ …`) separa palabras: lo que
+  cierra queda en la anterior y lo que abre (`¿ ¡ ( « “`...) pasa a la siguiente. 'EE.UU.' -> 'ee' (.) 'uu' (.),
+  'cosa...que' -> 'cosa' (regla de los '...') 'que', 'tarea.-Sí' -> 'tarea' (.) 'sí', 'p-¿qué' -> 'p' '¿qué'. Los
+  guiones, apóstrofos y barras solos no cortan ('coca-cola', "o'neill", 'y/o');
+- entre dos dígitos el punto pasa a coma en la entrada del modelo y no lleva etiqueta: '40.000' -> '40,000'.
 """
 import re
 from collections import Counter
@@ -31,7 +33,8 @@ MAPEO = {
 APERTURA = set("¿¡«“‘([{„")
 _SIGNOS = re.compile(r"\.{2,}|[\W_]")
 _PARTES = re.compile(r"^([\W_]*)(.*?)([\W_]*)$", re.S)
-_PUNTO_ENTRE_LETRAS = re.compile(r"(?<=[^\W\d_])(\.+)(?=[^\W\d_])")   # 'EE.UU', 'a.m', 'cosa...que'
+# racha de signos entre dos letras con al menos un signo de puntuación: 'EE.UU', 'cosa...que', 'tarea.-sí', 'p-¿qué'
+_CORTE_ENTRE_LETRAS = re.compile(r"(?<=[^\W\d_])([^\w\s]*[.,;:?!¿¡…][^\w\s]*)(?=[^\W\d_])")
 _PUNTO_ENTRE_DIGITOS = re.compile(r"(?<=\d)\.(?=\d)")                 # '40.000', '3.5'
 _INVISIBLES = re.compile("[­​-‏⁠﻿]")       # guion blando, ancho cero (el tokenizador los ignora)
 
@@ -60,25 +63,35 @@ def capitalizacion(nucleo):
     return 2
 
 
+def _partir_corte(racha):
+    """Signos entre dos palabras pegadas: hasta el primer signo de apertura cierran la anterior, el resto abre la
+    siguiente."""
+    i = next((k for k, c in enumerate(racha) if c in APERTURA), len(racha))
+    return racha[:i], racha[i:]
+
+
 def segmentar(texto, pos_signos=None):
     """Parte el texto en palabras [prefijo, núcleo, sufijo]. Palabra = token separado por espacios con al menos un
     carácter alfanumérico. Los tokens sin alfanuméricos ('-', '...') se pegan al prefijo de la palabra siguiente si
-    tienen un signo de apertura, y si no al sufijo de la anterior. Un punto entre dos letras parte el token en varias
-    palabras ('EE.UU.' -> 'EE' + '.', 'UU' + '.'). `pos_signos` (Counter) cuenta (signo, posición)."""
+    tienen un signo de apertura, y si no al sufijo de la anterior. Una racha de signos con puntuación entre dos letras
+    parte el token en varias palabras ('EE.UU.' -> 'EE' + '.', 'UU' + '.'; 'p-¿qué' -> 'p' + '-', '¿' + 'qué'): desde
+    el primer signo de apertura, la racha va al prefijo de la siguiente. `pos_signos` (Counter) cuenta
+    (signo, posición)."""
     palabras, pendiente = [], []
     for t in texto.split():
         if any(c.isalnum() for c in t):
             pre_s, nucleo, suf_s = _PARTES.match(t).groups()
-            partes = _PUNTO_ENTRE_LETRAS.split(nucleo)          # [palabra, puntos, palabra, puntos, ..., palabra]
+            partes = _CORTE_ENTRE_LETRAS.split(nucleo)          # [palabra, signos, palabra, signos, ..., palabra]
             nucleos = partes[0::2]
-            sufijos = [signos(p) for p in partes[1::2]] + [signos(suf_s)]
-            pre = signos(pre_s)
+            cortes = [_partir_corte(c) for c in partes[1::2]]   # (lo que cierra, lo que abre)
+            sufijos = [signos(c) for c, _ in cortes] + [signos(suf_s)]
+            prefijos = [signos(pre_s)] + [signos(a) for _, a in cortes]
             if pos_signos is not None:
-                pos_signos.update((s, "inicio") for s in pre)
+                pos_signos.update((s, "inicio") for pre in prefijos for s in pre)
                 pos_signos.update((s, "final") for suf in sufijos for s in suf)
                 pos_signos.update((s, "medio") for n in nucleos for s in signos(n))
-            for k, (n, suf) in enumerate(zip(nucleos, sufijos)):
-                palabras.append([pendiente + pre if k == 0 else [], n, suf])
+            for k, (n, pre, suf) in enumerate(zip(nucleos, prefijos, sufijos)):
+                palabras.append([pendiente + pre if k == 0 else pre, n, suf])
             pendiente = []
         else:
             ss = signos(t)
@@ -173,4 +186,14 @@ if __name__ == "__main__":
     assert etiquetar("Pagó 3.5.")[1] == ("3,5", "vacío", ".", 0)
     assert [p for p, *_ in etiquetar("Lo vi en McDonald's ayer.")] == ["lo", "vi", "en", "mcdonald's", "ayer"]
     assert etiquetar("La lla\xadnura, horri\xadble.")[1] == ("llanura", "vacío", ",", 0)
+    # signos pegados entre letras: lo que cierra a la anterior, lo que abre a la siguiente
+    assert reconstruir(etiquetar("Era su tarea.-Sí, claro.")) == "Era su tarea. Sí, claro."
+    assert reconstruir(etiquetar("a 300 msnm).En el valle")) == "a 300 msnm. En el valle"
+    assert reconstruir(etiquetar('Yo quiero"...sobre todo eso')) == "Yo quiero, sobre todo eso"
+    assert etiquetar("P-¿Qué pasó?")[:2] == [("p", "vacío", "vacío", 1), ("qué", "¿", "vacío", 1)]
+    assert reconstruir(etiquetar("Dijo:¿vienes?Sí.")) == "Dijo ¿vienes? Sí."
+    assert reconstruir(etiquetar("uno,dos y tres")) == "uno, dos y tres"
+    # sin signo de puntuación no se corta; entre dígitos o letra-dígito tampoco
+    assert [p for p, *_ in etiquetar("La coca-cola de O'Neill y/o Al-Qaeda a las 7:00 en 6.º")] == \
+        ["la", "coca-cola", "de", "o'neill", "y/o", "al-qaeda", "a", "las", "7:00", "en", "6.º"]
     print("ok")

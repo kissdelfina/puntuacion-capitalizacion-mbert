@@ -271,11 +271,19 @@ cambian. El mapeo actual:
 El `:` queda sin etiqueta por ahora; no hay problema en que aparezca en una frase, y como el texto limpio lo conserva,
 cambiarlo después es tocar una línea de `MAPEO`.
 
-**Puntos dentro de las palabras.** La entrada del modelo es cada palabra en minúscula y sin los signos de los bordes,
+**Signos dentro de las palabras.** La entrada del modelo es cada palabra en minúscula y sin los signos de los bordes,
 pero con los internos (como en el `mcdonald's` de la consigna):
 
 - Entre dos letras, el punto separa palabras, y cada una lleva `.`: `EE.UU.` son dos palabras, `ee` y `uu`, cada una con
   `.` y capitalización 3. Lo mismo `a.m.`, `D.C.`, `Sr.Pérez` o `cosa...que` (acá rige la regla de los `...`).
+- Más general (desde la v4): cualquier racha de signos entre dos letras que tenga al menos un signo de puntuación
+  (`. , ; : ? ! ¿ ¡ …`) separa palabras. Lo que cierra queda en la anterior y, desde el primer signo de apertura
+  (`¿ ¡ ( « “`), pasa a la siguiente: `tarea.-Sí` → `tarea` (`.`) `sí`; `msnm).En` → `msnm` (`.`) `en`;
+  `Dijo:¿vienes?Sí.` → `dijo` `¿vienes?` `sí.`; `uno,dos` → `uno` (`,`) `dos`. Las comillas rectas `"` no se toman
+  como apertura (no se sabe si abren o cierran; igual se descartan). Guiones, apóstrofos y barras solos no cortan
+  (`coca-cola`, `o'neill`, `y/o`), ni los signos entre dígitos o entre letra y dígito (`7:00`, `6.º`). Afecta a
+  3–120 palabras por millón según el corpus (antes quedaban palabras como `tarea.-sí` con signos adentro); las URL
+  también se parten (`http://www` → `http` `www`).
 - Las abreviaturas (`Sr.`, `Dr.`, `etc.`) llevan `.` igual que un fin de oración. No se usa la división en oraciones
   para distinguirlas, porque una frase puede cortarse y seguir, y esa división no es confiable.
 - En los números, el punto pasa a coma en la entrada (`40.000` → `40,000`, `3.5` → `3,5`); no lleva etiqueta.
@@ -356,7 +364,11 @@ Todo `data/` va en `.gitignore`: se regenera con los scripts y las semillas del 
   `DumbIedore`). Ensuciaba sobre todo cap 2 (`eI` ≈ 1–2 % de sus ejemplos) y cap 3 (`EI`). `os_ocr` ya lo corrige:
   medido sobre la v3, cambia 8.333 de 4,96 M oraciones y las palabras sospechosas bajan de 10.088 a 143 (casi todas
   apellidos reales: `McIntyre`, `McIntosh`)
-- [ ] Regenerar con el filtro de OCR (v4): limpieza, ventanas, tokens y RF. Mientras tanto, la v3 y `instancias-v1`
-  tienen esos errores
+- [x] Regenerar con el filtro de OCR (v4): limpieza, ventanas, tokens y RF, con el corte general de signos dentro de
+  las palabras (`tarea.-Sí`). Releases `datos-limpio-v4` e `instancias-v2`. Palabras sospechosas de OCR en
+  OpenSubtitles: 9.325 → 1; palabras de la entrada con signos entre letras: 0. Train: 629.202 ventanas (24,96 M
+  palabras, 33,4 M tokens); val 256.541; test 266.537. Los otros corpus cambian entre 2 y 725 oraciones (caracteres
+  invisibles). Control: en 40 mil ventanas, la entrada coincide con `etiquetar(texto)`; el ejemplo de la consigna da
+  su CSV
 - [ ] Atributos a mano del RF (a.ii) y, más adelante, atributos de las palabras vecinas
 - [ ] Lector del CSV de test de la cátedra (palabras por `##`) y escritor del CSV de predicciones

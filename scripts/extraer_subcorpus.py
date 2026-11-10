@@ -3,7 +3,8 @@ import os
 import shutil
 import tarfile
 
-# ln.txt (La Nación) no viene en el tar: se baja aparte y se copia a data/raw/.
+# ln.txt (La Nación) no venía en el tar original: si está en el tar se extrae; si no, se copia aparte a data/raw/.
+# Acepta .tar.bz2, .tar.xz o .tar.gz (la compresión se detecta sola).
 DEFAULT_OUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "raw")
 
 WANTED = {
@@ -14,6 +15,7 @@ WANTED = {
     "all_wikis.txt",
     "OpenSubtitles2018.txt",
 }
+OPCIONALES = {"ln.txt"}
 
 CHUNK = 1 << 20  # 1 MB
 
@@ -26,10 +28,10 @@ def main(tar_path, out_dir=DEFAULT_OUT_DIR):
     if free_gb < 12:
         print("ATENCIÓN: puede no alcanzar el espacio en disco.")
 
-    pending = set(WANTED)
+    pending = set(WANTED) | OPCIONALES
 
-    # "r|bz2" lee en modo streaming: recorre el archivo una sola vez, en orden.
-    with tarfile.open(tar_path, mode="r|bz2") as tar:
+    # "r|*" lee en modo streaming (una sola pasada, en orden) y detecta la compresión (bz2, xz o gz).
+    with tarfile.open(tar_path, mode="r|*") as tar:
         for member in tar:
             name = os.path.basename(member.name)
             if not member.isfile() or name.startswith("._") or name not in pending:
@@ -53,15 +55,17 @@ def main(tar_path, out_dir=DEFAULT_OUT_DIR):
             if not pending:
                 break
 
-    if pending:
-        print("No se encontraron:", ", ".join(sorted(pending)))
+    if pending - OPCIONALES:
+        print("No se encontraron:", ", ".join(sorted(pending - OPCIONALES)))
+    elif pending:
+        print("Listo. No vino en el tar (copiarlo aparte a data/raw/):", ", ".join(sorted(pending)))
     else:
         print("Listo, se extrajeron todos los subcorpus.")
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Extrae subcorpus de raw.tar.bz2")
-    parser.add_argument("tar_path", help="Ruta al archivo raw.tar.bz2")
+    parser = argparse.ArgumentParser(description="Extrae los subcorpus de raw.tar.bz2 / raw.tar.xz")
+    parser.add_argument("tar_path", help="Ruta al archivo raw.tar.bz2 o raw.tar.xz")
     parser.add_argument("--out-dir", default=DEFAULT_OUT_DIR,
                         help=f"Carpeta de salida (default: {DEFAULT_OUT_DIR})")
     args = parser.parse_args()
