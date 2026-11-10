@@ -1,0 +1,24 @@
+{
+  "nombre": "c3b_drop0.4",
+  "h": 256,
+  "capas": 1,
+  "celda": "lstm",
+  "k": 3,
+  "alfa": 0.0,
+  "lambdas": [
+    1,
+    1,
+    1
+  ],
+  "dropout": 0.4,
+  "lr": 0.003,
+  "weight_decay": 0.0001,
+  "batch": 256,
+  "epocas": 15,
+  "paciencia": 3,
+  "sin_plateau": false,
+  "escala": 1.0,
+  "desde": null,
+  "semilla": 2026,
+  "notas": "corrida 3b: dropout 0.4 (k 3)"
+}

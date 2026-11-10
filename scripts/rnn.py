@@ -1,0 +1,328 @@
+"""RNN unidireccional multitarea (modelo b): embedding de mBERT congelado -> LSTM -> 3 cabezas (ver docs/plan_RNN_uni.md).
+
+    uv run python scripts/rnn.py --nombre prueba --escala 0.05 --epocas 1          # prueba del pipeline
+    uv run python scripts/rnn.py --nombre c0_lr1e-3 --lr 1e-3 --epocas 3 --paciencia 0 --sin-plateau
+    uv run python scripts/rnn.py --nombre c1_base --desde c0_lr1e-3                 # sigue desde otro modelo
+
+Entrada: data/processed/tokens/{train,val}.parquet, data/processed/mbert_word_embeddings.npy y el conjunto común de
+evaluación (data/processed/rf/val_palabras.parquet, lo genera scripts/armar_rf.py).
+Salida:
+    data/modelos/{nombre}/{mejor,ultimo}.pt          checkpoints (no van al repo)
+    resultados/rnn/{nombre}/config.json              hiperparámetros
+    resultados/rnn/{nombre}/historial.csv            una fila por época: pérdidas y F1 de train, muestra de train y val
+    resultados/rnn/{nombre}/{f1_por_clase,por_corpus}.csv, confusion.json, reporte.txt   del mejor modelo (val)
+    resultados/modelos.csv                           una fila por modelo (metricas.registrar)
+
+Los datos se cargan enteros en la GPU como arreglos planos (un token por posición) y cada batch se arma con índices,
+sin DataLoader. Las pérdidas que se registran son la entropía cruzada sin pesos de clase (comparables entre corridas);
+la que se optimiza usa los pesos de clase (alfa) y los lambda.
+"""
+import argparse
+import json
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pyarrow.parquet as pq
+import torch
+import torch.nn.functional as F
+from torch import nn
+
+sys.path.insert(0, str(Path(__file__).parent))
+import metricas as M  # noqa: E402
+
+RAIZ = Path(__file__).resolve().parents[1]
+TOKENS = RAIZ / "data" / "processed" / "tokens"
+EMB = RAIZ / "data" / "processed" / "mbert_word_embeddings.npy"
+MODELOS = RAIZ / "data" / "modelos"
+RESULTADOS = RAIZ / "resultados" / "rnn"
+TAREAS = M.TAREAS
+N_CLASES = {"ini": 2, "fin": 4, "cap": 4}
+FRACCION_MUESTRA_TRAIN = 1 / 50   # ventanas de train que se evalúan al final de cada época (misma en todas las corridas)
+SEMILLA_MUESTRA = 2026
+
+
+# ---------------------------------------------------------------- datos
+
+class Split:
+    """Un split en la GPU: arreglos planos por token y offsets por ventana."""
+
+    def __init__(self, nombre, dispositivo, escala=1.0, semilla=0):
+        t = pq.read_table(TOKENS / f"{nombre}.parquet")
+        if escala < 1:
+            rng = np.random.default_rng(semilla)
+            t = t.take(np.sort(rng.choice(t.num_rows, int(t.num_rows * escala), replace=False)))
+        self.ids_ventana = t.column("id").to_pylist()
+        self.corpus = t.column("corpus").to_numpy(zero_copy_only=False)
+        listas = {c: t.column(c).combine_chunks() for c in ["token_ids", "palabra_idx", "ini", "fin", "cap"]}
+        offsets = listas["token_ids"].offsets.to_numpy().astype(np.int64)
+        plano = {c: a.values.to_numpy() for c, a in listas.items()}
+        pidx = plano["palabra_idx"]
+        primero = np.ones(len(pidx), bool)
+        primero[1:] = pidx[1:] != pidx[:-1]
+        primero[offsets[:-1]] = True
+        ultimo = np.ones(len(pidx), bool)
+        ultimo[:-1] = primero[1:]
+        n_pal = np.add.reduceat(primero, offsets[:-1])
+        assert (n_pal == t.column("n_palabras").to_numpy()).all(), "palabra_idx no coincide con n_palabras"
+
+        self.n = t.num_rows
+        self.n_tokens = len(pidx)
+        self.n_palabras = int(n_pal.sum())
+        self.largos_np = np.diff(offsets)
+        self.off_palabras = np.r_[0, np.cumsum(n_pal)]               # primera palabra (global) de cada ventana
+        d = dispositivo
+        self.offsets = torch.from_numpy(offsets[:-1]).to(d)
+        self.largos = torch.from_numpy(self.largos_np).to(d)
+        self.ids = torch.from_numpy(plano["token_ids"].astype(np.int64)).to(d)
+        self.y = {k: torch.from_numpy(plano[k].astype(np.int64)).to(d) for k in TAREAS}
+        self.primero = torch.from_numpy(primero).to(d)
+        self.ultimo = torch.from_numpy(ultimo).to(d)
+
+    def batch(self, idx, k):
+        """Batch con padding a la derecha + k [PAD] extra (shift). Devuelve entrada (B, T+k), etiquetas y máscaras
+        (B, T) e índices planos de cada posición válida."""
+        idx = torch.as_tensor(idx, device=self.ids.device)
+        largos = self.largos[idx]
+        T = int(largos.max())
+        pos = torch.arange(T, device=idx.device)
+        valido = pos[None, :] < largos[:, None]
+        g = torch.where(valido, self.offsets[idx][:, None] + pos[None, :], 0)
+        x = torch.where(valido, self.ids[g], 0)
+        if k:
+            x = F.pad(x, (0, k))
+        y = {t: self.y[t][g] for t in TAREAS}
+        mascaras = {"ini": valido & self.primero[g], "fin": valido & self.ultimo[g], "cap": valido}
+        return x, y, mascaras, g, valido
+
+    def batches(self, tam, rng=None, por_bloque=50):
+        """Índices de ventanas agrupadas por largo. Con `rng`: orden al azar (mezcla, ordena por largo dentro de
+        bloques de `por_bloque` batches y mezcla los batches)."""
+        if rng is None:
+            orden = np.argsort(self.largos_np, kind="stable")
+            return [orden[i:i + tam] for i in range(0, self.n, tam)]
+        orden = rng.permutation(self.n)
+        bloque = tam * por_bloque
+        lotes = []
+        for i in range(0, self.n, bloque):
+            b = orden[i:i + bloque]
+            b = b[np.argsort(self.largos_np[b], kind="stable")]
+            lotes += [b[j:j + tam] for j in range(0, len(b), tam)]
+        rng.shuffle(lotes)
+        return lotes
+
+    def submuestra(self, fraccion, semilla):
+        rng = np.random.default_rng(semilla)
+        return np.sort(rng.choice(self.n, max(1, int(self.n * fraccion)), replace=False))
+
+
+# ---------------------------------------------------------------- modelo
+
+class RNNMultitarea(nn.Module):
+    def __init__(self, E, h=256, capas=1, dropout=0.2, celda="lstm"):
+        super().__init__()
+        self.emb = nn.Embedding.from_pretrained(torch.from_numpy(E), freeze=True, padding_idx=0)
+        rnn = {"lstm": nn.LSTM, "gru": nn.GRU}[celda]
+        self.rnn = rnn(E.shape[1], h, num_layers=capas, batch_first=True, dropout=dropout if capas > 1 else 0)
+        self.drop = nn.Dropout(dropout)
+        self.cabezas = nn.ModuleDict({t: nn.Linear(h, N_CLASES[t]) for t in TAREAS})
+
+    def forward(self, x):
+        h, _ = self.rnn(self.emb(x))
+        h = self.drop(h)
+        return {t: c(h) for t, c in self.cabezas.items()}
+
+
+def recortar(logits, k, T):
+    """Salidas de las posiciones k..k+T-1: la del token t sale después de leer el token t+k."""
+    return {t: z[:, k:k + T] for t, z in logits.items()}
+
+
+def pesos_de_clase(split, alfa):
+    if alfa == 0:
+        return {t: None for t in TAREAS}
+    mascaras = {"ini": split.primero, "fin": split.ultimo, "cap": torch.ones_like(split.primero)}
+    pesos = {}
+    for t in TAREAS:
+        frec = torch.bincount(split.y[t][mascaras[t]], minlength=N_CLASES[t]).double()
+        w = (frec.sum() / frec.clamp(min=1)) ** alfa
+        pesos[t] = (w / w.mean()).float()
+    return pesos
+
+
+# ---------------------------------------------------------------- evaluación
+
+@torch.no_grad()
+def evaluar(modelo, split, k, idx=None, tam=1024):
+    """Pérdida (CE sin pesos) por tarea y predicciones por palabra (ini/cap del primer token, fin del último) de las
+    ventanas `idx` (todas si es None). Devuelve (perdidas, pred, verdad, ventana_de_cada_palabra, palabra_idx)."""
+    modelo.eval()
+    disp = split.ids.device
+    pred = {t: torch.zeros(split.n_tokens, dtype=torch.int64, device=disp) for t in TAREAS}
+    usado = torch.zeros(split.n_tokens, dtype=torch.bool, device=disp)
+    suma = {t: 0.0 for t in TAREAS}
+    cuenta = {t: 0 for t in TAREAS}
+    lotes = split.batches(tam) if idx is None else [idx[np.argsort(split.largos_np[idx])][i:i + tam]
+                                                     for i in range(0, len(idx), tam)]
+    for b in lotes:
+        x, y, m, g, valido = split.batch(b, k)
+        z = recortar(modelo(x), k, y["ini"].shape[1])
+        for t in TAREAS:
+            suma[t] += F.cross_entropy(z[t][m[t]], y[t][m[t]], reduction="sum").item()
+            cuenta[t] += int(m[t].sum())
+            pred[t][g[valido]] = z[t].argmax(-1)[valido]
+        usado[g[valido]] = True
+    perdidas = {t: suma[t] / max(cuenta[t], 1) for t in TAREAS}
+    perdidas["total"] = sum(perdidas[t] for t in TAREAS)
+    sel = {"ini": split.primero & usado, "fin": split.ultimo & usado, "cap": split.primero & usado}
+    p = np.stack([pred[t][sel[t]].cpu().numpy() for t in TAREAS], 1)
+    v = np.stack([split.y[t][sel[t]].cpu().numpy() for t in TAREAS], 1)
+    modelo.train()
+    return perdidas, p, v
+
+
+def indices_muestra_rf(split):
+    """Posición (en el orden de palabras de `evaluar` sobre todo el split) de cada palabra del conjunto común."""
+    meta = pd.read_parquet(M.RF_DIR / "val_palabras.parquet")
+    pos = {v: i for i, v in enumerate(split.ids_ventana)}
+    ventana = np.array([pos[i] for i in meta["id"]])
+    return split.off_palabras[ventana] + meta["palabra_idx"].to_numpy(), meta
+
+
+# ---------------------------------------------------------------- entrenamiento
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--nombre", required=True)
+    ap.add_argument("--h", type=int, default=256)
+    ap.add_argument("--capas", type=int, default=1)
+    ap.add_argument("--celda", default="lstm", choices=["lstm", "gru"])
+    ap.add_argument("--k", type=int, default=0, help="shift: la salida del token t sale al leer el t+k")
+    ap.add_argument("--alfa", type=float, default=0.0, help="pesos de clase (1/frecuencia)^alfa")
+    ap.add_argument("--lambdas", type=float, nargs=3, default=[1, 1, 1], metavar=("INI", "FIN", "CAP"))
+    ap.add_argument("--dropout", type=float, default=0.2)
+    ap.add_argument("--lr", type=float, default=1e-3)
+    ap.add_argument("--weight-decay", type=float, default=1e-4)
+    ap.add_argument("--batch", type=int, default=256)
+    ap.add_argument("--epocas", type=int, default=15)
+    ap.add_argument("--paciencia", type=int, default=3, help="0 = sin early stopping")
+    ap.add_argument("--sin-plateau", action="store_true", help="sin ReduceLROnPlateau")
+    ap.add_argument("--escala", type=float, default=1.0, help="fracción de ventanas de train (pruebas)")
+    ap.add_argument("--desde", help="nombre de otra corrida: sigue desde su último checkpoint")
+    ap.add_argument("--semilla", type=int, default=2026)
+    ap.add_argument("--notas", default="")
+    args = ap.parse_args()
+
+    torch.manual_seed(args.semilla)
+    rng = np.random.default_rng(args.semilla)
+    disp = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    dir_mod, dir_res = MODELOS / args.nombre, RESULTADOS / args.nombre
+    dir_mod.mkdir(parents=True, exist_ok=True)
+    dir_res.mkdir(parents=True, exist_ok=True)
+    (dir_res / "config.json").write_text(json.dumps(vars(args), indent=2, ensure_ascii=False))
+
+    t0 = time.time()
+    train = Split("train", disp, args.escala, args.semilla)
+    val = Split("val", disp)
+    muestra_train = train.submuestra(FRACCION_MUESTRA_TRAIN, SEMILLA_MUESTRA)
+    pos_rf, meta_rf = indices_muestra_rf(val)
+    print(f"datos en {time.time() - t0:.0f} s · train {train.n:,} ventanas ({train.n_tokens:,} tokens) · "
+          f"val {val.n:,} · muestra de train {len(muestra_train):,} ventanas · {disp}", flush=True)
+
+    modelo = RNNMultitarea(np.load(EMB), args.h, args.capas, args.dropout, args.celda).to(disp)
+    opt = torch.optim.AdamW([p for p in modelo.parameters() if p.requires_grad], lr=args.lr,
+                            weight_decay=args.weight_decay)
+    if args.desde:
+        ck = torch.load(MODELOS / args.desde / "ultimo.pt", map_location=disp)
+        faltan = modelo.load_state_dict(ck["modelo"], strict=False).missing_keys
+        assert faltan in ([], ["emb.weight"]), faltan
+        opt.load_state_dict(ck["opt"])
+        for g in opt.param_groups:
+            g["lr"] = args.lr
+    plateau = None if args.sin_plateau else torch.optim.lr_scheduler.ReduceLROnPlateau(opt, "max", 0.5, patience=1)
+    pesos = pesos_de_clase(train, args.alfa)
+    lam = dict(zip(TAREAS, args.lambdas))
+    unica = [t for t in TAREAS if lam[t] > 0]
+    criterio = unica[0] if len(unica) == 1 else "promedio"
+    n_param = sum(p.numel() for p in modelo.parameters() if p.requires_grad)
+    print(f"{n_param:,} parámetros entrenables · criterio: F1 {criterio}", flush=True)
+
+    historial, mejor, sin_mejora = [], -1.0, 0
+    for epoca in range(1, args.epocas + 1):
+        t_ep = time.time()
+        suma = {t: 0.0 for t in TAREAS}
+        cuenta = {t: 0 for t in TAREAS}
+        lotes = train.batches(args.batch, rng)
+        for i, b in enumerate(lotes, 1):
+            x, y, m, _, _ = train.batch(b, args.k)
+            z = recortar(modelo(x), args.k, y["ini"].shape[1])
+            perdida = 0
+            for t in TAREAS:
+                zt, yt = z[t][m[t]], y[t][m[t]]
+                if lam[t] > 0:
+                    perdida = perdida + lam[t] * F.cross_entropy(zt, yt, weight=pesos[t])
+                with torch.no_grad():
+                    n = int(m[t].sum())
+                    suma[t] += F.cross_entropy(zt, yt, reduction="sum").item() if n else 0.0
+                    cuenta[t] += n
+            opt.zero_grad(set_to_none=True)
+            perdida.backward()
+            nn.utils.clip_grad_norm_(modelo.parameters(), 1.0)
+            opt.step()
+            if i % 500 == 0 or i == len(lotes):
+                print(f"  época {epoca} · batch {i}/{len(lotes)} · {time.time() - t_ep:.0f} s · "
+                      f"pérdida {sum(suma[t] / max(cuenta[t], 1) for t in TAREAS):.4f}", flush=True)
+        t_train = time.time() - t_ep
+
+        fila = {"epoca": epoca, "lr": opt.param_groups[0]["lr"], "segundos_train": round(t_train, 1)}
+        fila["train_perdida"] = sum(suma[t] / max(cuenta[t], 1) for t in TAREAS)
+        fila.update({f"train_perdida_{t}": suma[t] / max(cuenta[t], 1) for t in TAREAS})
+        pm, p, v = evaluar(modelo, train, args.k, muestra_train)
+        fila["trainm_perdida"] = pm["total"]
+        fila.update({f"trainm_f1_{t}": f for t, f in M.f1_tareas(v, p).items()})
+        pv, p, v = evaluar(modelo, val, args.k)
+        fila["val_perdida"] = pv["total"]
+        fila.update({f"val_perdida_{t}": pv[t] for t in TAREAS})
+        p_rf, v_rf = p[pos_rf], v[pos_rf]
+        assert (v_rf == meta_rf[TAREAS].to_numpy()).all(), "el conjunto común no coincide con las etiquetas de val"
+        f1 = M.f1_tareas(v_rf, p_rf)
+        fila.update({f"val_f1_{t}": f for t, f in f1.items()})
+        fila["segundos"] = round(time.time() - t_ep, 1)
+
+        actual = f1[criterio]
+        fila["mejor"] = int(actual > mejor)
+        pesos_modelo = {n: p for n, p in modelo.state_dict().items() if n != "emb.weight"}   # la tabla no se guarda
+        estado = {"modelo": pesos_modelo, "opt": opt.state_dict(), "epoca": epoca, "config": vars(args)}
+        torch.save(estado, dir_mod / "ultimo.pt")
+        if actual > mejor:
+            mejor, sin_mejora, mejor_pred = actual, 0, p_rf
+            torch.save(estado, dir_mod / "mejor.pt")
+        else:
+            sin_mejora += 1
+        historial.append(fila)
+        pd.DataFrame(historial).to_csv(dir_res / "historial.csv", index=False, float_format="%.5f")
+        print(f"época {epoca}: val F1 ini {f1['ini']:.4f} · fin {f1['fin']:.4f} · cap {f1['cap']:.4f} · "
+              f"promedio {f1['promedio']:.4f} · pérdida train {fila['train_perdida']:.4f} / val {pv['total']:.4f} · "
+              f"{fila['segundos']:.0f} s", flush=True)
+        if plateau:
+            plateau.step(actual)
+        if args.paciencia and sin_mejora >= args.paciencia:
+            print(f"early stopping: {args.paciencia} épocas sin mejorar", flush=True)
+            break
+
+    # reportes del mejor modelo sobre el conjunto común de val
+    v_rf = meta_rf[TAREAS].to_numpy()
+    f1 = M.f1_tareas(v_rf, mejor_pred)
+    M.f1_por_clase(v_rf, mejor_pred).to_csv(dir_res / "f1_por_clase.csv", float_format="%.4f")
+    M.por_grupo(v_rf, mejor_pred, meta_rf["corpus"]).to_csv(dir_res / "por_corpus.csv", float_format="%.4f")
+    (dir_res / "reporte.txt").write_text(M.reporte(v_rf, mejor_pred))
+    conf = {t: m.round(4).tolist() for t, m in M.matrices_confusion(v_rf, mejor_pred).items()}
+    (dir_res / "confusion.json").write_text(json.dumps(conf))
+    M.registrar(f"RNN {args.nombre}", f1, palabras_train=train.n_palabras, notebook="scripts/rnn.py", notas=args.notas)
+    print(f"mejor: F1 {criterio} {mejor:.4f} · total {(time.time() - t0) / 60:.1f} min", flush=True)
+
+
+if __name__ == "__main__":
+    main()

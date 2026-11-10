@@ -1,0 +1,24 @@
+{
+  "nombre": "c0_lr1e-3",
+  "h": 256,
+  "capas": 1,
+  "celda": "lstm",
+  "k": 0,
+  "alfa": 0.0,
+  "lambdas": [
+    1,
+    1,
+    1
+  ],
+  "dropout": 0.2,
+  "lr": 0.001,
+  "weight_decay": 0.0001,
+  "batch": 256,
+  "epocas": 3,
+  "paciencia": 0,
+  "sin_plateau": true,
+  "escala": 1.0,
+  "desde": null,
+  "semilla": 2026,
+  "notas": "corrida 0: búsqueda de lr (3 épocas)"
+}
