@@ -1,0 +1,130 @@
+{
+  "corridas": {
+    "B6b_wd1e-2": {
+      "f1_promedio": 0.81535,
+      "config": {
+        "bidireccional": true,
+        "h": 256,
+        "capas": 2,
+        "proyeccion": 0,
+        "cabezas": "lineal",
+        "dropout": 0.2,
+        "k": 0,
+        "alfa": 0.0,
+        "lr": 0.01,
+        "weight_decay": 0.01
+      }
+    },
+    "B8a_wd3e-2": {
+      "f1_promedio": 0.81777,
+      "config": {
+        "bidireccional": true,
+        "h": 256,
+        "capas": 2,
+        "proyeccion": 0,
+        "cabezas": "lineal",
+        "dropout": 0.2,
+        "k": 0,
+        "alfa": 0.0,
+        "lr": 0.01,
+        "weight_decay": 0.03
+      }
+    },
+    "B8b_wd1e-1": {
+      "f1_promedio": 0.80647,
+      "config": {
+        "bidireccional": true,
+        "h": 256,
+        "capas": 2,
+        "proyeccion": 0,
+        "cabezas": "lineal",
+        "dropout": 0.2,
+        "k": 0,
+        "alfa": 0.0,
+        "lr": 0.01,
+        "weight_decay": 0.1
+      }
+    },
+    "B8c_drop03": {
+      "f1_promedio": 0.8108,
+      "config": {
+        "bidireccional": true,
+        "h": 256,
+        "capas": 2,
+        "proyeccion": 0,
+        "cabezas": "lineal",
+        "dropout": 0.3,
+        "k": 0,
+        "alfa": 0.0,
+        "lr": 0.01,
+        "weight_decay": 0.03
+      }
+    },
+    "B9_capas3": {
+      "f1_promedio": 0.82227,
+      "config": {
+        "bidireccional": true,
+        "h": 256,
+        "capas": 3,
+        "proyeccion": 0,
+        "cabezas": "lineal",
+        "dropout": 0.2,
+        "k": 0,
+        "alfa": 0.0,
+        "lr": 0.01,
+        "weight_decay": 0.03
+      }
+    }
+  },
+  "pasos": [
+    {
+      "corrida": "B8a_wd3e-2",
+      "cambio": {
+        "weight_decay": 0.03
+      },
+      "f1": 0.81777,
+      "queda": true
+    },
+    {
+      "corrida": "B8b_wd1e-1",
+      "cambio": {
+        "weight_decay": 0.1
+      },
+      "f1": 0.80647,
+      "queda": false
+    },
+    {
+      "corrida": "B8c_drop03",
+      "cambio": {
+        "dropout": 0.3
+      },
+      "f1": 0.8108,
+      "queda": false
+    },
+    {
+      "corrida": "B9_capas3",
+      "cambio": {
+        "capas": 3
+      },
+      "f1": 0.82227,
+      "queda": true
+    }
+  ],
+  "mejor": {
+    "f1": 0.82227,
+    "config": {
+      "bidireccional": true,
+      "h": 256,
+      "capas": 3,
+      "proyeccion": 0,
+      "cabezas": "lineal",
+      "dropout": 0.2,
+      "k": 0,
+      "alfa": 0.0,
+      "lr": 0.01,
+      "weight_decay": 0.03
+    },
+    "corrida": "B9_capas3"
+  },
+  "minutos": 67.4
+}

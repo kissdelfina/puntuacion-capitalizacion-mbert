@@ -1,0 +1,14 @@
+[12:32:43] B6b_wd1e-2: ya estaba (F1 0.8154)
+[12:32:43] B8a_wd3e-2: empieza · {"bidireccional": true, "h": 256, "capas": 2, "proyeccion": 0, "cabezas": "lineal", "dropout": 0.2, "k": 0, "alfa": 0.0, "lr": 0.01, "weight_decay": 0.03}
+[12:48:24] B8a_wd3e-2: F1 0.8178 · 15.7 min
+[12:48:24]   -> se queda · mejor hasta acá: B8a_wd3e-2 (0.8178)
+[12:48:24] B8b_wd1e-1: empieza · {"bidireccional": true, "h": 256, "capas": 2, "proyeccion": 0, "cabezas": "lineal", "dropout": 0.2, "k": 0, "alfa": 0.0, "lr": 0.01, "weight_decay": 0.1}
+[13:04:09] B8b_wd1e-1: F1 0.8065 · 15.7 min
+[13:04:09]   -> no mejora · mejor hasta acá: B8a_wd3e-2 (0.8178)
+[13:04:09] B8c_drop03: empieza · {"bidireccional": true, "h": 256, "capas": 2, "proyeccion": 0, "cabezas": "lineal", "dropout": 0.3, "k": 0, "alfa": 0.0, "lr": 0.01, "weight_decay": 0.03}
+[13:19:01] B8c_drop03: F1 0.8108 · 14.9 min
+[13:19:01]   -> no mejora · mejor hasta acá: B8a_wd3e-2 (0.8178)
+[13:19:01] B9_capas3: empieza · {"bidireccional": true, "h": 256, "capas": 3, "proyeccion": 0, "cabezas": "lineal", "dropout": 0.2, "k": 0, "alfa": 0.0, "lr": 0.01, "weight_decay": 0.03}
+[13:40:08] B9_capas3: F1 0.8223 · 21.1 min
+[13:40:08]   -> se queda · mejor hasta acá: B9_capas3 (0.8223)
+[13:40:08] listo en 67.4 min · mejor: B9_capas3 (F1 0.8223) · {'bidireccional': True, 'h': 256, 'capas': 3, 'proyeccion': 0, 'cabezas': 'lineal', 'dropout': 0.2, 'k': 0, 'alfa': 0.0, 'lr': 0.01, 'weight_decay': 0.03}

@@ -1,8 +1,13 @@
 modelo,split,ini,fin,cap,promedio,palabras_train,notebook,notas,fecha
+RNN B9_capas3,val,0.851,0.769,0.8469,0.8223,24956995,scripts/rnn.py,biRNN B9_capas3,2026-11-11 13:40
+RNN B9_capas3_30ep_cont,val,0.8494,0.7658,0.8495,0.8216,24956995,scripts/rnn.py,biRNN B9 30 épocas: sigue desde la época 10 de B9_capas3_30ep,2026-11-11 14:16
+RNN B8a_wd3e-2,val,0.8451,0.7589,0.8494,0.8178,24956995,scripts/rnn.py,biRNN B8a_wd3e-2,2026-11-11 12:48
 RNN B6b_wd1e-2,val,0.844,0.7528,0.8493,0.8153,24956995,scripts/rnn.py,biRNN B6b_wd1e-2,2026-11-11 00:26
 RNN B6b_wd1e-2_30ep,val,0.844,0.7528,0.8493,0.8153,24956995,scripts/rnn.py,biRNN B6b con 30 épocas,2026-11-11 09:55
+RNN B8c_drop03,val,0.8385,0.7508,0.8431,0.8108,24956995,scripts/rnn.py,biRNN B8c_drop03,2026-11-11 13:19
 RNN B6c_h512_drop02,val,0.8403,0.749,0.8389,0.8094,24956995,scripts/rnn.py,biRNN B6c_h512_drop02,2026-11-11 08:43
 RNN B6_drop02,val,0.8382,0.7437,0.8391,0.807,24956995,scripts/rnn.py,biRNN B6_drop02,2026-11-11 00:10
+RNN B8b_wd1e-1,val,0.8379,0.7462,0.8353,0.8065,24956995,scripts/rnn.py,biRNN B8b_wd1e-1,2026-11-11 13:04
 RNN B2a_capas2,val,0.8349,0.7378,0.8347,0.8025,24956995,scripts/rnn.py,biRNN B2a_capas2,2026-11-10 22:28
 RNN B3_proy256,val,0.8298,0.7292,0.8263,0.7951,24956995,scripts/rnn.py,biRNN B3_proy256,2026-11-10 23:00
 RNN B2b_capas3,val,0.828,0.7252,0.8319,0.795,24956995,scripts/rnn.py,biRNN B2b_capas3,2026-11-10 22:48

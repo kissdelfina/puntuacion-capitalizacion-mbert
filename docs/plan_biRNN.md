@@ -70,6 +70,10 @@ flowchart TB
 | B6 | Dropout | mejor | mejor | mejor | **0,2** | ¿corre el punto de sobreajuste? |
 | B6b | Weight decay | mejor | mejor | mejor | mejor | weight decay **1e-2** (en vez de 1e-4): ¿regulariza mejor que el dropout, o lo complementa? |
 | B6c | h = 512 + dropout | **512** | mejor | mejor | **0,2** | solo si B5 no quedó: ¿h = 512 gana con regularización? |
+| B8a | Weight decay 3e-2 | B6b | — | lineales | 0,2 | ¿más weight decay? (B6b quedó con brecha train/val grande) |
+| B8b | Weight decay 1e-1 | B6b | — | lineales | 0,2 | solo si B8a mejora |
+| B8c | Dropout 0,3 | mejor | — | lineales | **0,3** | ¿más dropout? |
+| B9 | 3 capas regularizadas | **3** × 256 | — | lineales | mejor | B2b perdió sin dropout (sin dropout entre capas) |
 | B7a–c | Una sola tarea | mejor | mejor | mejor | mejor | λ = (1,0,0) · (0,1,0) · (0,0,1): ¿conviene compartir pesos? |
 
 - "Mejor" = mayor F1 promedio en val (conjunto común, `metricas.en_muestra_rf`).
@@ -114,4 +118,6 @@ En el worktree `.claude/worktrees/birnn` (rama `tp2-birnn`; `data/processed` y `
   - Antes de cada corrida espera a que no haya otro `scripts/rnn.py` usando la GPU.
   - Estado (F1 de cada corrida, qué cambio quedó, mejor configuración): `resultados/rnn/birnn_estado.json`.
   - `--prueba`: 2 % de train, 1 época, todas las corridas, prefijo `prueba_`.
+- `scripts/correr_birnn_reg.py`: segunda cadena (B8–B9), parte de B6b con la misma lógica; log en
+  `resultados/rnn/birnn_reg_log.txt`, estado en `resultados/rnn/birnn_reg_estado.json`.
 - B7 no está en la cadena: se corre a mano al final.

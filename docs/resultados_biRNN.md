@@ -20,9 +20,13 @@ Cada corrida parte de la mejor hasta ese momento; el cambio se queda solo si sub
 | B6 | Dropout 0,2 | 12 | 0,838 | 0,744 | 0,839 | 0,807 | ✅ | 62 |
 | **B6b** | **Weight decay 1e-2** | **15** | **0,844** | **0,753** | **0,849** | **0,815** | ✅ | 61 |
 | B6c | h = 512 (con dropout 0,2 y wd 1e-2) | 14 | 0,840 | 0,749 | 0,839 | 0,809 | ❌ | 159 |
+| B8a | Weight decay 3e-2 | 15 | 0,845 | 0,759 | 0,849 | 0,818 | ✅ | 62 |
+| B8b | Weight decay 1e-1 | 13 | 0,838 | 0,746 | 0,835 | 0,807 | ❌ | 62 |
+| B8c | Dropout 0,3 | 11 | 0,839 | 0,751 | 0,843 | 0,811 | ❌ | 63 |
+| **B9** | **3 capas (con wd 3e-2)** | **15** | **0,851** | **0,769** | **0,847** | **0,822** | ✅ | 84 |
 
-**Mejor modelo de la RNN bidireccional (`B6b_wd1e-2`): BiLSTM 2 × 256, cabezas lineales, dropout 0,2, weight decay
-1e-2, lr 1e-2 → F1 promedio 0,815** (+0,032 sobre la unidireccional). Toda la cadena: ~3 h de GPU.
+**Mejor modelo de la RNN bidireccional (`B9_capas3`): BiLSTM 3 × 256, cabezas lineales, dropout 0,2, weight decay
+3e-2, lr 1e-2 → F1 promedio 0,822** (+0,039 sobre la unidireccional). B0–B6c: ~3 h de GPU; B8–B9: 67 min.
 
 ## B0 — learning rate
 
@@ -73,6 +77,23 @@ BiLSTM 1 × 256, 3 épocas, sin early stopping ni plateau.
 - B6c se cortó la primera vez en la época 8 por un error de la GPU (`CUDA_ERROR_LAUNCH_TIMEOUT`; en el kernel, Xid 8:
   el watchdog del driver da la GPU por trabada); se volvió a correr entera. El mismo error cortó `B3_proy256_30ep`.
 
+## B8–B9 — más regularización y 3 capas
+
+Segunda cadena (`scripts/correr_birnn_reg.py`), desde B6b: B6b quedaba con una brecha grande entre train y val (F1 de
+fin 0,814 / 0,753; de cap 0,937 / 0,849).
+
+![F1 en val por época, B8–B9](figuras/b8_f1.png)
+
+![Pérdida de train y val por época, B8–B9](figuras/b8_perdida.png)
+
+- **Weight decay 3e-2: +0,002** (dentro del ruido), pero achica la brecha (fin 0,798 / 0,759) y la pérdida de val ya
+  no sube al final. 1e-1 se pasa (0,807) y dropout 0,3 también (0,811).
+- **3 capas con regularización: +0,005** (0,822). Sin dropout ni weight decay perdían (B2b); con regularización la
+  profundidad sí suma, sobre todo en fin (+0,010: `,` 0,635, `?` 0,666).
+- B9 llegaba a su mejor F1 en la última época (15). Con hasta 30 épocas (`B9_capas3_30ep`, cortada en la 11 por la GPU
+  y seguida desde la 10 en `B9_capas3_30ep_cont`) se estanca: mejor 0,822 en la época 19, early stopping en la 22, y
+  la pérdida de val es mínima en la 16–17. **Ya había convergido; queda B9 (15 épocas).**
+
 ## Mejor modelo por clase y por corpus
 
 F1 por clase, comparado con la unidireccional final:
@@ -81,23 +102,26 @@ F1 por clase, comparado con la unidireccional final:
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Uni k = 3, h = 512 | 0,648 | 0,550 | 0,751 | 0,598 | 0,838 | 0,592 | 0,841 |
 | B1 base Bi | 0,646 | 0,514 | 0,747 | 0,577 | 0,832 | 0,606 | 0,841 |
-| **B6b** | **0,692** | **0,607** | **0,787** | **0,644** | **0,863** | **0,686** | **0,874** |
+| B6b | 0,692 | 0,607 | 0,787 | 0,644 | 0,863 | **0,686** | **0,874** |
+| **B9** | **0,706** | **0,635** | **0,800** | **0,666** | **0,872** | 0,667 | 0,872 |
 
 F1 promedio por corpus:
 
-| Corpus | Palabras | Uni | **B6b** |
-| --- | --- | --- | --- |
-| Europarl | 20 mil | 0,833 | **0,884** |
-| NewsCommentary | 11 mil | 0,823 | **0,878** |
-| TED | 8 mil | 0,815 | **0,842** |
-| ln | 31 mil | 0,759 | **0,816** |
-| GlobalVoices | 19 mil | 0,756 | **0,806** |
-| OpenSubtitles | 78 mil | 0,756 | **0,789** |
-| all_wikis | 37 mil | 0,740 | **0,752** |
+| Corpus | Palabras | Uni | B6b | **B9** |
+| --- | --- | --- | --- | --- |
+| Europarl | 20 mil | 0,833 | 0,884 | **0,894** |
+| NewsCommentary | 11 mil | 0,823 | 0,878 | **0,882** |
+| TED | 8 mil | 0,815 | 0,842 | **0,850** |
+| all_wikis | 37 mil | 0,740 | 0,752 | **0,813** |
+| ln | 31 mil | 0,759 | **0,816** | 0,810 |
+| GlobalVoices | 19 mil | 0,756 | 0,806 | **0,808** |
+| OpenSubtitles | 78 mil | 0,756 | 0,789 | **0,793** |
 
-- Mejoran todas las clases raras; la que más, `,` (+0,06) y cap 2 (+0,09).
-- all_wikis es el corpus más flojo y el que menos mejora (ini 0,750: menos que la unidireccional).
+- Contra la unidireccional mejoran todas las clases raras; las que más, `,` (+0,09) y cap 2 (+0,08).
+- all_wikis era el corpus más flojo con B6b (ini 0,750); con B9 su ini pasa a 0,900. Tiene pocos `¿`, así que su F1
+  de ini es muy ruidoso.
 
 ## Pendiente
 
-- B7 (una sola tarea, λ = (1,0,0) · (0,1,0) · (0,0,1)) con la configuración de B6b, a mano.
+- Umbrales por clase sobre los logits (precisión > recall en todas las clases raras).
+- B7 (una sola tarea, λ = (1,0,0) · (0,1,0) · (0,0,1)) con la configuración final, a mano.

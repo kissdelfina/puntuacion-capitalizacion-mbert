@@ -1,0 +1,27 @@
+{
+  "nombre": "B9_capas3_30ep_cont",
+  "h": 256,
+  "capas": 3,
+  "celda": "lstm",
+  "bidireccional": true,
+  "proyeccion": 0,
+  "cabezas": "lineal",
+  "k": 0,
+  "alfa": 0.0,
+  "lambdas": [
+    1,
+    1,
+    1
+  ],
+  "dropout": 0.2,
+  "lr": 0.005,
+  "weight_decay": 0.03,
+  "batch": 256,
+  "epocas": 20,
+  "paciencia": 3,
+  "sin_plateau": false,
+  "escala": 1.0,
+  "desde": "B9_capas3_30ep",
+  "semilla": 2026,
+  "notas": "biRNN B9 30 épocas: sigue desde la época 10 de B9_capas3_30ep"
+}

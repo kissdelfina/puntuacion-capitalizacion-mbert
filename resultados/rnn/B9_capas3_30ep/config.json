@@ -1,0 +1,27 @@
+{
+  "nombre": "B9_capas3_30ep",
+  "h": 256,
+  "capas": 3,
+  "celda": "lstm",
+  "bidireccional": true,
+  "proyeccion": 0,
+  "cabezas": "lineal",
+  "k": 0,
+  "alfa": 0.0,
+  "lambdas": [
+    1,
+    1,
+    1
+  ],
+  "dropout": 0.2,
+  "lr": 0.01,
+  "weight_decay": 0.03,
+  "batch": 256,
+  "epocas": 30,
+  "paciencia": 3,
+  "sin_plateau": false,
+  "escala": 1.0,
+  "desde": null,
+  "semilla": 2026,
+  "notas": "biRNN B9 con 30 épocas"
+}
