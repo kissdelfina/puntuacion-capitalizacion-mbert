@@ -1,0 +1,21 @@
+datos en 1 s · train 629,202 ventanas (33,429,457 tokens) · val 256,541 · muestra de train 12,584 ventanas · cuda
+2,106,378 parámetros entrenables · criterio: F1 promedio
+  época 1 · batch 500/2458 · 7 s · pérdida 0.6696
+  época 1 · batch 1000/2458 · 14 s · pérdida 0.5850
+  época 1 · batch 1500/2458 · 21 s · pérdida 0.5443
+  época 1 · batch 2000/2458 · 28 s · pérdida 0.5191
+  época 1 · batch 2458/2458 · 34 s · pérdida 0.5028
+época 1: val F1 ini 0.8018 · fin 0.6654 · cap 0.7819 · promedio 0.7497 · pérdida train 0.5028 / val 0.4254 · 39 s
+  época 2 · batch 500/2458 · 7 s · pérdida 0.4172
+  época 2 · batch 1000/2458 · 14 s · pérdida 0.4148
+  época 2 · batch 1500/2458 · 21 s · pérdida 0.4133
+  época 2 · batch 2000/2458 · 28 s · pérdida 0.4107
+  época 2 · batch 2458/2458 · 34 s · pérdida 0.4086
+época 2: val F1 ini 0.8115 · fin 0.6865 · cap 0.7966 · promedio 0.7649 · pérdida train 0.4086 / val 0.3998 · 39 s
+  época 3 · batch 500/2458 · 7 s · pérdida 0.3859
+  época 3 · batch 1000/2458 · 14 s · pérdida 0.3856
+  época 3 · batch 1500/2458 · 21 s · pérdida 0.3860
+  época 3 · batch 2000/2458 · 28 s · pérdida 0.3857
+  época 3 · batch 2458/2458 · 34 s · pérdida 0.3847
+época 3: val F1 ini 0.8179 · fin 0.6933 · cap 0.7991 · promedio 0.7701 · pérdida train 0.3847 / val 0.3896 · 39 s
+mejor: F1 promedio 0.7701 · total 2.0 min

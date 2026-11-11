@@ -36,7 +36,15 @@ def log(msg):
 def otras_corridas():
     """PIDs de otros procesos de entrenamiento (de cualquier sesión) que están usando la GPU."""
     r = subprocess.run(["pgrep", "-f", "python.*scripts/rnn.py --nombre"], capture_output=True, text=True)
-    return [p for p in r.stdout.split() if int(p) != os.getpid()]
+    pids = []
+    for p in r.stdout.split():
+        try:   # solo intérpretes de Python, no shells cuyo comando menciona rnn.py (p. ej. el que lanzó esto)
+            args = Path(f"/proc/{p}/cmdline").read_bytes().split(b"\0")
+        except OSError:
+            continue
+        if int(p) != os.getpid() and b"python" in Path(args[0].decode()).name.encode():
+            pids.append(p)
+    return pids
 
 
 def esperar_gpu(esperar):

@@ -1,0 +1,94 @@
+datos en 1 s · train 629,202 ventanas (33,429,457 tokens) · val 256,541 · muestra de train 12,584 ventanas · cuda
+3,683,338 parámetros entrenables · criterio: F1 promedio
+  época 1 · batch 500/2458 · 11 s · pérdida 0.6181
+  época 1 · batch 1000/2458 · 23 s · pérdida 0.5267
+  época 1 · batch 1500/2458 · 34 s · pérdida 0.4852
+  época 1 · batch 2000/2458 · 45 s · pérdida 0.4601
+  época 1 · batch 2458/2458 · 55 s · pérdida 0.4445
+época 1: val F1 ini 0.8154 · fin 0.7126 · cap 0.8211 · promedio 0.7831 · pérdida train 0.4445 / val 0.3621 · 62 s
+  época 2 · batch 500/2458 · 11 s · pérdida 0.3601
+  época 2 · batch 1000/2458 · 22 s · pérdida 0.3600
+  época 2 · batch 1500/2458 · 33 s · pérdida 0.3601
+  época 2 · batch 2000/2458 · 44 s · pérdida 0.3590
+  época 2 · batch 2458/2458 · 54 s · pérdida 0.3581
+época 2: val F1 ini 0.8224 · fin 0.7270 · cap 0.8275 · promedio 0.7923 · pérdida train 0.3581 / val 0.3447 · 62 s
+  época 3 · batch 500/2458 · 11 s · pérdida 0.3375
+  época 3 · batch 1000/2458 · 22 s · pérdida 0.3391
+  época 3 · batch 1500/2458 · 33 s · pérdida 0.3406
+  época 3 · batch 2000/2458 · 44 s · pérdida 0.3413
+  época 3 · batch 2458/2458 · 55 s · pérdida 0.3412
+época 3: val F1 ini 0.8259 · fin 0.7321 · cap 0.8244 · promedio 0.7942 · pérdida train 0.3412 / val 0.3421 · 62 s
+  época 4 · batch 500/2458 · 11 s · pérdida 0.3272
+  época 4 · batch 1000/2458 · 22 s · pérdida 0.3276
+  época 4 · batch 1500/2458 · 33 s · pérdida 0.3309
+  época 4 · batch 2000/2458 · 44 s · pérdida 0.3317
+  época 4 · batch 2458/2458 · 55 s · pérdida 0.3323
+época 4: val F1 ini 0.8304 · fin 0.7358 · cap 0.8266 · promedio 0.7976 · pérdida train 0.3323 / val 0.3388 · 62 s
+  época 5 · batch 500/2458 · 11 s · pérdida 0.3187
+  época 5 · batch 1000/2458 · 22 s · pérdida 0.3201
+  época 5 · batch 1500/2458 · 33 s · pérdida 0.3225
+  época 5 · batch 2000/2458 · 44 s · pérdida 0.3240
+  época 5 · batch 2458/2458 · 54 s · pérdida 0.3247
+época 5: val F1 ini 0.8305 · fin 0.7312 · cap 0.8383 · promedio 0.8000 · pérdida train 0.3247 / val 0.3402 · 62 s
+  época 6 · batch 500/2458 · 11 s · pérdida 0.3136
+  época 6 · batch 1000/2458 · 22 s · pérdida 0.3158
+  época 6 · batch 1500/2458 · 33 s · pérdida 0.3179
+  época 6 · batch 2000/2458 · 44 s · pérdida 0.3182
+  época 6 · batch 2458/2458 · 54 s · pérdida 0.3192
+época 6: val F1 ini 0.8353 · fin 0.7397 · cap 0.8308 · promedio 0.8019 · pérdida train 0.3192 / val 0.3388 · 61 s
+  época 7 · batch 500/2458 · 11 s · pérdida 0.3092
+  época 7 · batch 1000/2458 · 22 s · pérdida 0.3116
+  época 7 · batch 1500/2458 · 33 s · pérdida 0.3126
+  época 7 · batch 2000/2458 · 44 s · pérdida 0.3141
+  época 7 · batch 2458/2458 · 54 s · pérdida 0.3154
+época 7: val F1 ini 0.8297 · fin 0.7381 · cap 0.8358 · promedio 0.8012 · pérdida train 0.3154 / val 0.3392 · 62 s
+  época 8 · batch 500/2458 · 11 s · pérdida 0.3054
+  época 8 · batch 1000/2458 · 22 s · pérdida 0.3088
+  época 8 · batch 1500/2458 · 33 s · pérdida 0.3106
+  época 8 · batch 2000/2458 · 44 s · pérdida 0.3119
+  época 8 · batch 2458/2458 · 55 s · pérdida 0.3128
+época 8: val F1 ini 0.8305 · fin 0.7354 · cap 0.8367 · promedio 0.8009 · pérdida train 0.3128 / val 0.3404 · 62 s
+  época 9 · batch 500/2458 · 11 s · pérdida 0.2926
+  época 9 · batch 1000/2458 · 22 s · pérdida 0.2914
+  época 9 · batch 1500/2458 · 34 s · pérdida 0.2922
+  época 9 · batch 2000/2458 · 44 s · pérdida 0.2920
+  época 9 · batch 2458/2458 · 55 s · pérdida 0.2925
+época 9: val F1 ini 0.8329 · fin 0.7445 · cap 0.8391 · promedio 0.8055 · pérdida train 0.2925 / val 0.3377 · 62 s
+  época 10 · batch 500/2458 · 11 s · pérdida 0.2791
+  época 10 · batch 1000/2458 · 22 s · pérdida 0.2809
+  época 10 · batch 1500/2458 · 34 s · pérdida 0.2823
+  época 10 · batch 2000/2458 · 44 s · pérdida 0.2825
+  época 10 · batch 2458/2458 · 55 s · pérdida 0.2836
+época 10: val F1 ini 0.8379 · fin 0.7435 · cap 0.8330 · promedio 0.8048 · pérdida train 0.2836 / val 0.3405 · 62 s
+  época 11 · batch 500/2458 · 11 s · pérdida 0.2736
+  época 11 · batch 1000/2458 · 22 s · pérdida 0.2754
+  época 11 · batch 1500/2458 · 33 s · pérdida 0.2758
+  época 11 · batch 2000/2458 · 44 s · pérdida 0.2769
+  época 11 · batch 2458/2458 · 54 s · pérdida 0.2787
+época 11: val F1 ini 0.8369 · fin 0.7442 · cap 0.8347 · promedio 0.8053 · pérdida train 0.2787 / val 0.3422 · 61 s
+  época 12 · batch 500/2458 · 11 s · pérdida 0.2626
+  época 12 · batch 1000/2458 · 22 s · pérdida 0.2630
+  época 12 · batch 1500/2458 · 33 s · pérdida 0.2640
+  época 12 · batch 2000/2458 · 44 s · pérdida 0.2644
+  época 12 · batch 2458/2458 · 55 s · pérdida 0.2649
+época 12: val F1 ini 0.8382 · fin 0.7437 · cap 0.8391 · promedio 0.8070 · pérdida train 0.2649 / val 0.3471 · 62 s
+  época 13 · batch 500/2458 · 11 s · pérdida 0.2560
+  época 13 · batch 1000/2458 · 22 s · pérdida 0.2571
+  época 13 · batch 1500/2458 · 33 s · pérdida 0.2579
+  época 13 · batch 2000/2458 · 44 s · pérdida 0.2587
+  época 13 · batch 2458/2458 · 55 s · pérdida 0.2593
+época 13: val F1 ini 0.8402 · fin 0.7418 · cap 0.8345 · promedio 0.8055 · pérdida train 0.2593 / val 0.3533 · 62 s
+  época 14 · batch 500/2458 · 11 s · pérdida 0.2513
+  época 14 · batch 1000/2458 · 22 s · pérdida 0.2539
+  época 14 · batch 1500/2458 · 33 s · pérdida 0.2536
+  época 14 · batch 2000/2458 · 44 s · pérdida 0.2543
+  época 14 · batch 2458/2458 · 55 s · pérdida 0.2557
+época 14: val F1 ini 0.8369 · fin 0.7445 · cap 0.8337 · promedio 0.8050 · pérdida train 0.2557 / val 0.3526 · 62 s
+  época 15 · batch 500/2458 · 11 s · pérdida 0.2484
+  época 15 · batch 1000/2458 · 22 s · pérdida 0.2471
+  época 15 · batch 1500/2458 · 34 s · pérdida 0.2475
+  época 15 · batch 2000/2458 · 44 s · pérdida 0.2473
+  época 15 · batch 2458/2458 · 55 s · pérdida 0.2474
+época 15: val F1 ini 0.8379 · fin 0.7433 · cap 0.8358 · promedio 0.8057 · pérdida train 0.2474 / val 0.3606 · 62 s
+early stopping: 3 épocas sin mejorar
+mejor: F1 promedio 0.8070 · total 15.5 min

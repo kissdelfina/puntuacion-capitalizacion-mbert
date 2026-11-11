@@ -138,13 +138,12 @@ Dropout a la salida de la LSTM, en las dos líneas: con shift (k = 3) y base (k 
 
 ## Corridas 4a y 4b — capacidad h = 512
 
-Dropout 0. 2,63 M parámetros entrenables (2,5× los de h = 256). ~42 s por época (59 s en la 4b: la GPU estaba
-compartida con otra sesión).
+Dropout 0. 2,63 M parámetros entrenables (2,5× los de h = 256). 
 
 | Línea | h | Mejor época | ini | fin | cap | promedio |
 | --- | --- | --- | --- | --- | --- | --- |
 | k = 0 | 256 | 11 | 0,728 | 0,525 | 0,638 | 0,630 |
-| k = 0 | 512 | 6 | 0,738 | 0,528 | 0,647 | **0,638** (incompleta) |
+| k = 0 | **512** | 6 | **0,738** | **0,528** | **0,647** | **0,638** |
 | k = 3 | 256 | 10 | 0,819 | 0,706 | 0,809 | 0,778 |
 | k = 3 | **512** | 6 | **0,822** | **0,717** | **0,810** | **0,783** |
 
@@ -152,9 +151,13 @@ compartida con otra sesión).
 
 | Línea | h | `¿` | `,` | `.` | `?` | cap 1 | cap 2 | cap 3 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| k = 0 | 256 | 0,460 | 0,253 | 0,479 | 0,430 | 0,778 | 0,154 | 0,659 |
+| k = 0 | 512 | 0,480 | 0,258 | 0,482 | 0,434 | 0,781 | 0,181 | 0,667 |
 | k = 3 | 256 | 0,641 | 0,529 | 0,742 | 0,585 | 0,833 | 0,594 | 0,841 |
 | k = 3 | 512 | 0,648 | 0,550 | 0,751 | 0,598 | 0,838 | 0,592 | 0,841 |
 
 - **h = 512 mejora poco** (+0,005 a +0,008) y llega antes a su mejor época (6); sobreajusta antes.
-- La 4a se cortó en la época 8 (sin reportes ni registro en `modelos.csv`); sus números salen de `historial.csv`.
+- La 4a se cortó la primera vez en la época 8 y se volvió a correr entera: early stopping en la época 9, mejor época
+  la 6 (los mismos números que la corrida cortada). En la base, h = 512 mejora más las clases raras (`¿` +0,02, cap 2
+  +0,03).
 - **Mejor modelo de la RNN unidireccional: k = 3, h = 512, dropout 0, α = 0 → F1 promedio 0,783** (`c4b_shift3_h512`).

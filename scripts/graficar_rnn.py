@@ -44,7 +44,7 @@ def main():
         for h, e, color in zip(hs, etiquetas, SERIES):
             ax.plot(h["epoca"], h[f"val_f1_{t}"], color=color, lw=2, marker="o", ms=5, label=e)
         ax.set_title(TITULOS[t], loc="left", fontsize=11)
-        ejes_epoca(ax, hs[0])
+        ejes_epoca(ax, max(hs, key=len))   # la corrida más larga define el eje
     axes[0].set_ylabel("F1 macro (val)")
     fig.legend(*axes[0].get_legend_handles_labels(), loc="outside right center")
     fig.savefig(SALIDA / f"{a.prefijo}_f1.png", dpi=150)

@@ -3,6 +3,9 @@
   "h": 512,
   "capas": 1,
   "celda": "lstm",
+  "bidireccional": false,
+  "proyeccion": 0,
+  "cabezas": "lineal",
   "k": 0,
   "alfa": 0.0,
   "lambdas": [

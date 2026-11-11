@@ -1,0 +1,75 @@
+[22:00:14] hay otra corrida usando la GPU; espero a que termine
+[22:05:14] B0_lr0.0003: empieza · {"bidireccional": true, "h": 256, "capas": 1, "proyeccion": 0, "cabezas": "lineal", "dropout": 0.0, "k": 0, "alfa": 0.0, "lr": 0.0003, "weight_decay": 0.0001}
+[22:07:21] B0_lr0.0003: F1 0.7047 · 2.1 min
+[22:07:21] B0_lr0.001: empieza · {"bidireccional": true, "h": 256, "capas": 1, "proyeccion": 0, "cabezas": "lineal", "dropout": 0.0, "k": 0, "alfa": 0.0, "lr": 0.001, "weight_decay": 0.0001}
+[22:09:25] B0_lr0.001: F1 0.7540 · 2.1 min
+[22:09:25] B0_lr0.003: empieza · {"bidireccional": true, "h": 256, "capas": 1, "proyeccion": 0, "cabezas": "lineal", "dropout": 0.0, "k": 0, "alfa": 0.0, "lr": 0.003, "weight_decay": 0.0001}
+[22:11:29] B0_lr0.003: F1 0.7701 · 2.1 min
+[22:11:29] B0_lr0.01: empieza · {"bidireccional": true, "h": 256, "capas": 1, "proyeccion": 0, "cabezas": "lineal", "dropout": 0.0, "k": 0, "alfa": 0.0, "lr": 0.01, "weight_decay": 0.0001}
+[22:13:33] B0_lr0.01: F1 0.7742 · 2.1 min
+[22:13:33] B0: lr elegido 0.01 ({0.0003: 0.7047, 0.001: 0.75402, 0.003: 0.77012, 0.01: 0.77422})
+[22:13:33] B1_base: empieza · {"bidireccional": true, "h": 256, "capas": 1, "proyeccion": 0, "cabezas": "lineal", "dropout": 0.0, "k": 0, "alfa": 0.0, "lr": 0.01, "weight_decay": 0.0001}
+[22:19:31] B1_base: F1 0.7781 · 6.0 min
+[22:19:31] B2a_capas2: empieza · {"bidireccional": true, "h": 256, "capas": 2, "proyeccion": 0, "cabezas": "lineal", "dropout": 0.0, "k": 0, "alfa": 0.0, "lr": 0.01, "weight_decay": 0.0001}
+[22:28:27] B2a_capas2: F1 0.8025 · 8.9 min
+[22:28:27]   -> se queda · mejor hasta acá: B2a_capas2 (0.8025)
+[22:28:27] B2b_capas3: empieza · {"bidireccional": true, "h": 256, "capas": 3, "proyeccion": 0, "cabezas": "lineal", "dropout": 0.0, "k": 0, "alfa": 0.0, "lr": 0.01, "weight_decay": 0.0001}
+[22:48:14] B2b_capas3: F1 0.7950 · 19.8 min
+[22:48:14]   -> no mejora · mejor hasta acá: B2a_capas2 (0.8025)
+[22:48:14] B3_proy256: empieza · {"bidireccional": true, "h": 256, "capas": 2, "proyeccion": 256, "cabezas": "lineal", "dropout": 0.0, "k": 0, "alfa": 0.0, "lr": 0.01, "weight_decay": 0.0001}
+[23:00:51] B3_proy256: F1 0.7951 · 12.6 min
+[23:00:51]   -> no mejora · mejor hasta acá: B2a_capas2 (0.8025)
+[23:00:51] B4_mlp: empieza · {"bidireccional": true, "h": 256, "capas": 2, "proyeccion": 0, "cabezas": "mlp", "dropout": 0.0, "k": 0, "alfa": 0.0, "lr": 0.01, "weight_decay": 0.0001}
+[23:17:19] B4_mlp: F1 0.7837 · 16.5 min
+[23:17:19]   -> no mejora · mejor hasta acá: B2a_capas2 (0.8025)
+[23:17:19] B5_h512: empieza · {"bidireccional": true, "h": 512, "capas": 2, "proyeccion": 0, "cabezas": "lineal", "dropout": 0.0, "k": 0, "alfa": 0.0, "lr": 0.01, "weight_decay": 0.0001}
+[23:55:13] B5_h512: F1 0.7893 · 37.9 min
+[23:55:13]   -> no mejora · mejor hasta acá: B2a_capas2 (0.8025)
+[23:55:13] B6_drop02: empieza · {"bidireccional": true, "h": 256, "capas": 2, "proyeccion": 0, "cabezas": "lineal", "dropout": 0.2, "k": 0, "alfa": 0.0, "lr": 0.01, "weight_decay": 0.0001}
+[00:10:45] B6_drop02: F1 0.8070 · 15.5 min
+[00:10:45]   -> se queda · mejor hasta acá: B6_drop02 (0.8070)
+[00:10:45] B6b_wd1e-2: empieza · {"bidireccional": true, "h": 256, "capas": 2, "proyeccion": 0, "cabezas": "lineal", "dropout": 0.2, "k": 0, "alfa": 0.0, "lr": 0.01, "weight_decay": 0.01}
+[00:26:14] B6b_wd1e-2: F1 0.8154 · 15.5 min
+[00:26:14]   -> se queda · mejor hasta acá: B6b_wd1e-2 (0.8154)
+[00:26:14] B6c_h512_drop02: empieza · {"bidireccional": true, "h": 512, "capas": 2, "proyeccion": 0, "cabezas": "lineal", "dropout": 0.2, "k": 0, "alfa": 0.0, "lr": 0.01, "weight_decay": 0.01}
+Traceback (most recent call last):
+  File "/home/juan-cruz/Proyectos/Facultad/github/aprendizaje-automatico/Trabajo Practico II/scripts/correr_birnn.py", line 148, in <module>
+    probar("B6c_h512_drop02", {"h": 512, "dropout": 0.2}, mejor, a, estado)
+^^^^^^
+  File "/home/juan-cruz/Proyectos/Facultad/github/aprendizaje-automatico/Trabajo Practico II/scripts/correr_birnn.py", line 140, in main
+    probar("B2b_capas3", {"capas": 3}, mejor, a, estado)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/juan-cruz/Proyectos/Facultad/github/aprendizaje-automatico/Trabajo Practico II/scripts/correr_birnn.py", line 96, in probar
+    estado["corridas"][nombre] = {"f1_promedio": f1, "config": cfg}
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/juan-cruz/Proyectos/Facultad/github/aprendizaje-automatico/Trabajo Practico II/scripts/correr_birnn.py", line 85, in correr
+    if cfg["bidireccional"]:
+        ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/juan-cruz/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/home/juan-cruz/Proyectos/Facultad/github/aprendizaje-automatico/Trabajo Practico II/.venv/bin/python', '/home/juan-cruz/Proyectos/Facultad/github/aprendizaje-automatico/Trabajo Practico II/scripts/rnn.py', '--nombre', 'B6c_h512_drop02', '--epocas', '15', '--paciencia', '3', '--escala', '1.0', '--h', '512', '--capas', '2', '--proyeccion', '0', '--cabezas', 'lineal', '--dropout', '0.2', '--k', '0', '--alfa', '0.0', '--lr', '0.01', '--weight-decay', '0.01', '--notas', 'biRNN B6c_h512_drop02', '--bidireccional']' returned non-zero exit status 1.
+=== relanzada 2026-11-11 08:03 ===
+[08:03:43] B0_lr0.0003: ya estaba (F1 0.7047)
+[08:03:43] B0_lr0.001: ya estaba (F1 0.7540)
+[08:03:43] B0_lr0.003: ya estaba (F1 0.7701)
+[08:03:43] B0_lr0.01: ya estaba (F1 0.7742)
+[08:03:43] B0: lr elegido 0.01 ({0.0003: 0.7047, 0.001: 0.75402, 0.003: 0.77012, 0.01: 0.77422})
+[08:03:43] B1_base: ya estaba (F1 0.7781)
+[08:03:43] B2a_capas2: ya estaba (F1 0.8025)
+[08:03:43]   -> se queda · mejor hasta acá: B2a_capas2 (0.8025)
+[08:03:43] B2b_capas3: ya estaba (F1 0.7950)
+[08:03:43]   -> no mejora · mejor hasta acá: B2a_capas2 (0.8025)
+[08:03:43] B3_proy256: ya estaba (F1 0.7951)
+[08:03:43]   -> no mejora · mejor hasta acá: B2a_capas2 (0.8025)
+[08:03:43] B4_mlp: ya estaba (F1 0.7837)
+[08:03:43]   -> no mejora · mejor hasta acá: B2a_capas2 (0.8025)
+[08:03:43] B5_h512: ya estaba (F1 0.7893)
+[08:03:43]   -> no mejora · mejor hasta acá: B2a_capas2 (0.8025)
+[08:03:43] B6_drop02: ya estaba (F1 0.8070)
+[08:03:43]   -> se queda · mejor hasta acá: B6_drop02 (0.8070)
+[08:03:43] B6b_wd1e-2: ya estaba (F1 0.8154)
+[08:03:43]   -> se queda · mejor hasta acá: B6b_wd1e-2 (0.8154)
+[08:03:43] B6c_h512_drop02: empieza · {"bidireccional": true, "h": 512, "capas": 2, "proyeccion": 0, "cabezas": "lineal", "dropout": 0.2, "k": 0, "alfa": 0.0, "lr": 0.01, "weight_decay": 0.01}
+[08:43:32] B6c_h512_drop02: F1 0.8094 · 39.8 min
+[08:43:32]   -> no mejora · mejor hasta acá: B6b_wd1e-2 (0.8154)
+[08:43:32] listo en 39.8 min · mejor: B6b_wd1e-2 (F1 0.8154) · {'bidireccional': True, 'h': 256, 'capas': 2, 'proyeccion': 0, 'cabezas': 'lineal', 'dropout': 0.2, 'k': 0, 'alfa': 0.0, 'lr': 0.01, 'weight_decay': 0.01}

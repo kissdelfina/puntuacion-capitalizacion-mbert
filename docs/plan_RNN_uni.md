@@ -91,7 +91,7 @@ Shift **k = 2** sobre el ejemplo de la consigna:
 | 3 | Pesos de clase | 256 | 3 | 0,5 | (1, 1, 1) | ¿hacen falta para las clases raras? → **no**, α = 0 (0,745 con α = 0,5) |
 | 3b | Dropout (shift) | 256 | 3 | 0 | (1, 1, 1) | dropout ∈ {0, 0,4} (0,2 ya está): ¿corre el sobreajuste? → **no**, dropout 0 (0,778) |
 | 3c | Dropout (base) | 256 | 0 | 0 | (1, 1, 1) | dropout ∈ {0, 0,4} (0,2 = corrida 1): lo mismo en la base → dropout 0 (0,630) |
-| 4a | Capacidad (base) | 512 | 0 | 0 | (1, 1, 1) | ¿le falta capacidad a la base? (dropout: el mejor de 3c) → poco: 0,638 (se cortó en la época 8) |
+| 4a | Capacidad (base) | 512 | 0 | 0 | (1, 1, 1) | ¿le falta capacidad a la base? (dropout: el mejor de 3c) → poco: 0,638 (+0,008) |
 | 4b | Capacidad (shift) | 512 | 3 | 0 | (1, 1, 1) | ¿le falta capacidad con shift? (dropout: el mejor de 3b) → poco: 0,783 (**modelo final**) |
 
 - Dos líneas en paralelo: la **base** (k = 0: corridas 1, 3c, 4a), para conocer bien la RNN unidireccional pura, y la
