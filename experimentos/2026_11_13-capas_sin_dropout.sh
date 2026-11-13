@@ -1,20 +1,19 @@
 #!/usr/bin/env bash
-# Segunda semilla (2027) para 1 y 3 capas, que faltaron en experimentos/2026_11_13-capas.sh (ahí solo la tienen las de
-# 2 capas). Con esto cada profundidad tiene dos semillas: la diferencia entre semillas de la misma configuración es la
-# vara para decidir si 2 o 3 capas mejoran de verdad. Todo igual a las corridas que repite, salvo que las de 3 capas
-# van sin dropout.
+# Qué agregan una segunda y una tercera capa a la RNN y a la BiRNN. Todo igual a rnn_basica y birnn_basica (LSTM,
+# h 256, sin dropout, lr 1e-3, batch 256, 15 épocas, sin early stopping ni plateau, misma semilla: la de rnn.py, 2026):
+# lo único que cambia es la cantidad de capas. Reemplaza a experimentos/2026_11_13-capas.sh, que usaba dropout 0,2.
 #
-#   bash experimentos/2026_11_13-semillas.sh            # las 4 corridas
-#   bash experimentos/2026_11_13-semillas.sh --prueba   # 1 % de train y 1 época, para probar el script
+#   bash experimentos/2026_11_13-capas_sin_dropout.sh            # las 4 corridas
+#   bash experimentos/2026_11_13-capas_sin_dropout.sh --prueba   # 1 % de train y 1 época, para probar el script
 #
-# Corridas:
-#   birnn_basica_s2   birnn_basica con otra semilla (BiLSTM, 1 capa, sin dropout)
-#   rnn_basica_s2     rnn_basica con otra semilla (LSTM, 1 capa, sin dropout)
-#   birnn_3capas_d0_s2  BiLSTM de 3 capas sin dropout, otra semilla (birnn_3capas tenía dropout 0,2)
-#   rnn_3capas_d0_s2    LSTM de 3 capas sin dropout, otra semilla (rnn_3capas tenía dropout 0,2)
+# Corridas (las de 1 capa son rnn_basica y birnn_basica, ya entrenadas):
+#   birnn_2capas_d0   BiLSTM de 2 capas
+#   rnn_2capas_d0     LSTM de 2 capas
+#   birnn_3capas_d0   BiLSTM de 3 capas
+#   rnn_3capas_d0     LSTM de 3 capas
 #
 # Avisa por ntfy al terminar cada corrida y al final. Retoma: una corrida que ya terminó no se repite.
-# Resumen en resultados/rnn/semillas.csv, con estas 4 y las 8 que ya estaban (básicas y tanda de capas).
+# Resumen en resultados/rnn/capas_sin_dropout.csv, con las básicas para comparar.
 set -u
 cd "$(dirname "$0")/.."
 
@@ -29,12 +28,12 @@ COMUNES=(--paciencia 0 --sin-plateau)
 
 # nombre|argumentos
 CORRIDAS=(
-  "birnn_basica_s2|--bidireccional --dropout 0 --semilla 2027"
-  "rnn_basica_s2|--dropout 0 --semilla 2027"
-  "birnn_3capas_d0_s2|--bidireccional --capas 3 --dropout 0 --semilla 2027"
-  "rnn_3capas_d0_s2|--capas 3 --dropout 0 --semilla 2027"
+  "birnn_2capas_d0|--bidireccional --capas 2 --dropout 0"
+  "rnn_2capas_d0|--capas 2 --dropout 0"
+  "birnn_3capas_d0|--bidireccional --capas 3 --dropout 0"
+  "rnn_3capas_d0|--capas 3 --dropout 0"
 )
-COMPARAR=(rnn_basica birnn_basica rnn_2capas birnn_2capas rnn_2capas_s2 birnn_2capas_s2 rnn_3capas birnn_3capas)
+COMPARAR=(rnn_basica birnn_basica)   # para el resumen
 
 avisar() {  # avisar "título" "mensaje" [etiquetas]
   curl -s -m 10 -H "Title: $1" -H "Tags: ${3:-hourglass}" -d "$2" "$NTFY" > /dev/null || true
@@ -56,7 +55,7 @@ print(f"época {int(m['epoca'])}/{len(h)} · F1 {m['val_f1_promedio']:.4f}{compl
 EOF
 }
 
-resumen() {  # tabla con la mejor época de cada corrida (y de las anteriores, si están)
+resumen() {  # tabla con la mejor época de cada corrida (y de las básicas, si están)
   uv run python - "$PREFIJO" "${COMPARAR[@]}" -- "${NOMBRES[@]}" <<'EOF'
 import sys, pandas as pd
 from pathlib import Path
@@ -77,21 +76,21 @@ for n in nombres:
     fila["min_por_epoca"] = round(h["segundos"].mean() / 60, 1)
     filas.append(fila)
 t = pd.DataFrame(filas)
-t.to_csv(f"resultados/rnn/{prefijo}semillas.csv", index=False)
+t.to_csv(f"resultados/rnn/{prefijo}capas_sin_dropout.csv", index=False)
 print(t.to_string(index=False))
 EOF
 }
 
 if ! uv run python -c "import torch, sys; sys.exit(0 if torch.cuda.is_available() else 1)"; then
   echo "No hay GPU visible para torch; corto." >&2
-  avisar "Semillas: sin GPU" "torch no ve ninguna GPU; no se corrió nada." "x"
+  avisar "Capas: sin GPU" "torch no ve ninguna GPU; no se corrió nada." "x"
   exit 1
 fi
 GPU=$(uv run python -c "import torch; print(torch.cuda.get_device_name(0))")
 
 NOMBRES=()
 for c in "${CORRIDAS[@]}"; do NOMBRES+=("${c%%|*}"); done
-avisar "Semillas: arranca" "${#CORRIDAS[@]} corridas en $GPU: ${NOMBRES[*]}" "rocket"
+avisar "Capas: arranca" "${#CORRIDAS[@]} corridas en $GPU: ${NOMBRES[*]}" "rocket"
 T_INICIO=$(date +%s)
 
 for i in "${!CORRIDAS[@]}"; do
@@ -108,18 +107,18 @@ for i in "${!CORRIDAS[@]}"; do
   mkdir -p "resultados/rnn/$nombre"
   t0=$(date +%s)
   uv run python scripts/rnn.py --nombre "$nombre" "${args[@]}" "${COMUNES[@]}" "${EXTRA[@]}" \
-    --notas "tanda semillas (13/11): ${args[*]}" 2>&1 | tee "resultados/rnn/$nombre/log.txt"
+    --notas "capas sin dropout (13/11): ${args[*]}" 2>&1 | tee "resultados/rnn/$nombre/log.txt"
   estado=${PIPESTATUS[0]}
   dt=$(( $(date +%s) - t0 ))
 
   if (( estado != 0 )); then
-    avisar "Semillas $n: falló $nombre" "Salió con código $estado a los $(duracion $dt). Ver resultados/rnn/$nombre/log.txt" "x"
+    avisar "Capas $n: falló $nombre" "Salió con código $estado a los $(duracion $dt). Ver resultados/rnn/$nombre/log.txt" "x"
     continue
   fi
-  avisar "Semillas $n: $nombre" "Mejor $(mejor_epoca "$nombre") · $(duracion $dt)" "white_check_mark"
+  avisar "Capas $n: $nombre" "Mejor $(mejor_epoca "$nombre") · $(duracion $dt)" "white_check_mark"
 done
 
 echo
 tabla=$(resumen)
 echo "$tabla"
-avisar "Semillas: terminado" "Total $(duracion $(( $(date +%s) - T_INICIO ))). Resumen en resultados/rnn/${PREFIJO}semillas.csv" "tada"
+avisar "Capas: terminado" "Total $(duracion $(( $(date +%s) - T_INICIO ))). Resumen en resultados/rnn/${PREFIJO}capas_sin_dropout.csv" "tada"
