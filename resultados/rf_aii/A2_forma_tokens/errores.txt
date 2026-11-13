@@ -1,0 +1,107 @@
+== Palabras donde más se predice '¿' sin que lo lleve (falsos positivos)
+palabra
+qué       445
+así       304
+sólo      216
+día       159
+estás     131
+podría    120
+ahí       107
+tenía      96
+cómo       90
+aún        72
+sería      68
+quién      66
+podía      36
+dónde      34
+río        32
+
+== Palabras que llevan '¿' y el modelo acierta más seguido
+palabra
+qué        428
+cómo       128
+estás       54
+quién       53
+dónde       48
+cuándo      18
+cuánto      15
+así         12
+cuántos      8
+cuántas      6
+cuáles       6
+podría       6
+adónde       5
+aún          3
+quiénes      3
+
+== Palabras que llevan '¿' y el modelo no ve
+palabra
+por        164
+no         116
+y           96
+de          68
+verdad      50
+es          48
+sabes       47
+te          40
+que         37
+a           34
+sí          31
+en          31
+quieres     29
+está        28
+cuál        28
+
+== Palabras que cierran oración ('.') más veces sin que el modelo lo prediga
+palabra
+bien       201
+no         194
+sí         185
+aquí       124
+gracias     80
+sr          78
+eso         72
+vamos       71
+años        64
+sé          57
+esto        55
+ti          55
+tiempo      51
+nada        51
+él          46
+
+== Capitalización mixta (cap 2) real contra predicha
+                      palabra  n_tokens  cap  pred_cap
+                    tarea.-sí         4    2         2
+                       mcgraw         4    2         2
+                     msnm).en         4    2         2
+                    openworld         2    2         0
+                       o'hare         4    2         2
+                      goalref         2    2         0
+          fernández-fernández         9    2         2
+                      youtube         1    2         0
+                           ei         1    2         3
+                julianassange         4    2         2
+     akallabeth@thesubfactory         9    2         2
+                    cla-clare         5    2         2
+ydesenmascararlosexpedientesx        11    2         2
+                         z/os         3    2         3
+                           ei         1    2         3
+
+== Todo mayúsculas (cap 3) real contra predicha
+  palabra  n_tokens  cap  pred_cap
+     bnfl         2    3         3
+       pj         2    3         3
+      tve         2    3         3
+     flkl         2    3         3
+       fr         1    3         3
+     farc         2    3         1
+      mtv         3    3         3
+     m4a2         4    3         3
+       ee         1    3         3
+      adn         2    3         3
+      ucr         3    3         3
+      itf         2    3         3
+crj-100er         5    3         2
+       tv         1    3         3
+      iii         1    3         3

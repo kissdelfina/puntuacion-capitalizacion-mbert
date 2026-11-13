@@ -1,6 +1,7 @@
 {
+  "modelo": "a.ii",
   "corrida": "A2_forma_tokens",
-  "atributos": [
+  "entrada": [
     "largo",
     "prop_vocales",
     "n_acentos",
@@ -13,18 +14,38 @@
     "termina_en_ez",
     "n_tokens"
   ],
-  "parametros": {
-    "n_estimators": 100,
-    "max_depth": 20,
-    "min_samples_split": 5,
-    "random_state": 2026
-  },
   "palabras_train": 500000,
+  "palabras_val": 203287,
   "notas": "a.ii completo: 10 atributos de forma + n_tokens",
+  "parametros_por_tarea": {
+    "ini": {
+      "n_estimators": 100,
+      "max_depth": 20,
+      "min_samples_split": 5,
+      "random_state": 2026
+    },
+    "fin": {
+      "n_estimators": 100,
+      "max_depth": 20,
+      "min_samples_split": 5,
+      "random_state": 2026
+    },
+    "cap": {
+      "n_estimators": 100,
+      "max_depth": 20,
+      "min_samples_split": 5,
+      "random_state": 2026
+    }
+  },
+  "tiempos_entrenamiento_s": {
+    "ini": 7.6,
+    "fin": 8.0,
+    "cap": 8.4
+  },
   "f1": {
     "ini": 0.6288489306953327,
-    "fin": 0.3051849813153971,
-    "cap": 0.3959495664678772,
-    "promedio": 0.44332782615953564
+    "fin": 0.3053405766090265,
+    "cap": 0.3963696080312611,
+    "promedio": 0.4435197051118734
   }
 }

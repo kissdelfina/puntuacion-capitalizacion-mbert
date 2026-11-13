@@ -1,0 +1,39 @@
+{
+  "modelo": "a.i",
+  "corrida": "embeddings",
+  "entrada": "promedio de embeddings de mBERT (768)",
+  "palabras_train": 500000,
+  "palabras_val": 203287,
+  "notas": "a.i: promedio de embeddings de mBERT, configuración base",
+  "parametros_por_tarea": {
+    "ini": {
+      "n_estimators": 100,
+      "max_depth": 20,
+      "min_samples_split": 5,
+      "random_state": 2026
+    },
+    "fin": {
+      "n_estimators": 100,
+      "max_depth": 20,
+      "min_samples_split": 5,
+      "random_state": 2026
+    },
+    "cap": {
+      "n_estimators": 100,
+      "max_depth": 20,
+      "min_samples_split": 5,
+      "random_state": 2026
+    }
+  },
+  "tiempos_entrenamiento_s": {
+    "ini": 108.2,
+    "fin": 113.0,
+    "cap": 118.4
+  },
+  "f1": {
+    "ini": 0.6378744193265616,
+    "fin": 0.358108011129479,
+    "cap": 0.6115164675460436,
+    "promedio": 0.5358329660006947
+  }
+}

@@ -41,9 +41,12 @@ RNN c0_lr3e-3,val,0.7231,0.4896,0.6138,0.6089,24956995,scripts/rnn.py,corrida 0:
 RNN c0_lr1e-2,val,0.7201,0.4778,0.6134,0.6038,24956995,scripts/rnn.py,corrida 0: búsqueda de lr (3 épocas),2026-11-10 18:23
 RNN c0_lr1e-3,val,0.7193,0.4638,0.5799,0.5877,24956995,scripts/rnn.py,corrida 0: búsqueda de lr (3 épocas),2026-11-10 17:59
 RNN c0_lr3e-4,val,0.6993,0.4009,0.5426,0.5476,24956995,scripts/rnn.py,corrida 0: búsqueda de lr (3 épocas),2026-11-10 17:58
-RF a.i embeddings,val,0.6379,0.3581,0.6115,0.5358,500000,notebooks/modelo-a-i.ipynb,"a.i: promedio de embeddings de mBERT. Números copiados del notebook, que calculó el F1 por su cuenta con sklearn en vez de metricas.py (sobre val completo da lo mismo)",2026-11-13 09:23
-RF a.ii A2_forma_tokens,val,0.6288,0.3052,0.3959,0.4433,500000,notebooks/modelo-a-ii.ipynb,a.ii completo: 10 atributos de forma + n_tokens,2026-11-13 08:44
-RF a.ii A1_forma,val,0.623,0.2899,0.3608,0.4246,500000,notebooks/modelo-a-ii.ipynb,a.ii con los 10 atributos de forma de la palabra,2026-11-13 08:43
+RF a.i embeddings_hp,val,0.6429,0.3586,0.6294,0.5436,500000,scripts/rf.py,"a.i con búsqueda de hiperparámetros (scripts/barrido_rf.py: 21 candidatos, el mejor de cada tarea por F1 en val)",2026-11-13 14:19
+RF a.i embeddings,val,0.6379,0.3581,0.6115,0.5358,500000,scripts/rf.py,"a.i: promedio de embeddings de mBERT, configuración base",2026-11-13 14:52
+RF a.ii A2hp_forma_tokens,val,0.6333,0.3053,0.3964,0.445,500000,scripts/rf.py,"a.ii A2 con búsqueda de hiperparámetros (scripts/barrido_rf.py: 21 candidatos, el mejor de cada tarea por F1 en val)",2026-11-13 13:15
+RF a.ii A2_forma_tokens,val,0.6288,0.3053,0.3964,0.4435,500000,scripts/rf.py,a.ii completo: 10 atributos de forma + n_tokens,2026-11-13 13:05
+RF a.ii A1hp_forma,val,0.6234,0.2908,0.3611,0.4251,500000,scripts/rf.py,"a.ii A1 con búsqueda de hiperparámetros (scripts/barrido_rf.py: 21 candidatos, el mejor de cada tarea por F1 en val)",2026-11-13 13:13
+RF a.ii A1_forma,val,0.623,0.29,0.36,0.4243,500000,scripts/rf.py,a.ii con los 10 atributos de forma de la palabra,2026-11-13 13:04
 RNN birnn_3capas,val_completo,0.8483,0.7533,0.8525,0.818,24956995,scripts/rnn.py,tanda capas (13/11): --bidireccional --capas 3 --dropout 0.2,2026-11-13 00:38
 RNN birnn_2capas,val_completo,0.8424,0.7442,0.8504,0.8123,24956995,scripts/rnn.py,tanda capas (13/11): --bidireccional --capas 2 --dropout 0.2,2026-11-13 00:13
 RNN birnn_2capas_s2,val_completo,0.8407,0.7429,0.849,0.8109,24956995,scripts/rnn.py,tanda capas (13/11): --bidireccional --capas 2 --dropout 0.2 --semilla 2027,2026-11-13 00:59

@@ -1,0 +1,12 @@
+,ini,fin,cap
+largo,0.0704,0.0393,0.161
+prop_vocales,0.0778,0.0229,0.0983
+n_acentos,0.0951,0.0013,0.002
+pos_tilde,0.1147,0.0045,-0.0023
+racha_consonantes,0.0345,0.017,0.1344
+prop_letras_distintas,0.0312,0.0199,0.025
+doble_consonante_extranjera,0.0,0.0004,0.0047
+termina_en_mente,0.0,0.0005,0.0018
+termina_en_cion,-0.0,-0.0008,0.001
+termina_en_ez,0.0,-0.0003,0.0049
+n_tokens,0.0378,0.0289,0.1781

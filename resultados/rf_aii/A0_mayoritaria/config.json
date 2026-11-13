@@ -1,0 +1,14 @@
+{
+  "modelo": "a.ii",
+  "corrida": "A0_mayoritaria",
+  "entrada": "ninguna (clase mayoritaria de train)",
+  "palabras_train": 500000,
+  "palabras_val": 203287,
+  "notas": "",
+  "f1": {
+    "ini": 0.496558897460345,
+    "fin": 0.22931807226990564,
+    "cap": 0.227842441086772,
+    "promedio": 0.31790647027234087
+  }
+}

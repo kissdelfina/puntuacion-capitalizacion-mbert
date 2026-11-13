@@ -1,6 +1,7 @@
 # TP II — Resultados del modelo a.ii: Random Forest con atributos a mano
 
-Plan: `docs/plan_RF_aii.md`. Código: `scripts/atributos.py` y `notebooks/modelo-a-ii.ipynb`. Datos: el dataset del RF
+Plan: `docs/plan_RF_aii.md`. Código: `scripts/rf.py --modelo a.ii` (todas las corridas: `scripts/correr_rf.py
+--modelo a.ii`), `scripts/atributos.py` y `scripts/barrido_rf.py`. Datos: el dataset del RF
 (`scripts/armar_rf.py`, las mismas filas que a.i). Evaluación: F1 macro a nivel palabra con `scripts/metricas.py`,
 sobre el conjunto común de val (203.287 palabras). Artefactos de cada corrida: `resultados/rf_aii/`.
 
@@ -9,20 +10,56 @@ sobre el conjunto común de val (203.287 palabras). Artefactos de cada corrida: 
 | Corrida | Atributos | ini | fin | cap | promedio |
 | --- | --- | --- | --- | --- | --- |
 | A0 — clase mayoritaria | — | 0,497 | 0,229 | 0,228 | 0,318 |
-| A1 — solo forma de la palabra | 10 | 0,623 | 0,290 | 0,361 | 0,425 |
-| **A2 — + `n_tokens`** | **11** | **0,629** | **0,305** | **0,396** | **0,443** |
+| A1 — solo forma de la palabra | 10 | 0,623 | 0,290 | 0,360 | 0,424 |
+| A1hp — A1 con búsqueda de hiperparámetros | 10 | 0,623 | 0,291 | 0,361 | 0,425 |
+| **A2 — + `n_tokens`** | **11** | **0,629** | **0,305** | **0,396** | **0,444** |
+| A2hp — A2 con búsqueda de hiperparámetros | 11 | 0,633 | 0,305 | 0,396 | 0,445 |
 | a.i — promedio de embeddings | 768 | 0,638 | 0,358 | 0,612 | 0,536 |
+| a.i ajustado (`embeddings_hp`) | 768 | 0,643 | 0,359 | 0,629 | 0,544 |
 | c — BiRNN `B9_capas3` | secuencia | 0,851 | 0,769 | 0,847 | 0,822 |
 
-**Modelo final de a.ii (`A2_forma_tokens`): F1 promedio 0,443 en validación** (ini 0,629 · fin 0,305 · cap 0,396).
-Treinta segundos de entrenamiento, contra cinco minutos de a.i.
+**Modelo final de a.ii (`A2_forma_tokens`): F1 promedio 0,444 en validación** (ini 0,629 · fin 0,305 · cap 0,396).
+Treinta segundos de entrenamiento, contra cinco minutos de a.i. Con búsqueda de hiperparámetros (`A2hp_forma_tokens`)
+sube a 0,445, solo por `ini` (ver la sección de la búsqueda).
 
-**Sin evaluación en test.** Ningún modelo del grupo se evaluó todavía en test: las 36 filas de
+Los números son los de `scripts/rf.py`. El notebook original, corrido en otra máquina con el mismo código y la misma
+semilla, daba lo mismo salvo en el cuarto decimal (A2 0,4433 contra 0,4435; A1 0,4246 contra 0,4243), y los
+análisis de abajo (importancias, curva, errores) se reprodujeron igual.
+
+**Sin evaluación en test.** Ningún modelo del grupo se evaluó todavía en test: todas las filas de
 `resultados/modelos.csv` son de validación. Esa pasada se hace una sola vez, al final y para los cuatro modelos a la
 vez, cuando el grupo lo coordine.
 
-`n_tokens` aporta **+0,019** al promedio (0,425 → 0,443), casi todo en capitalización (0,361 → 0,396). Ese es
+`n_tokens` aporta **+0,019** al promedio (0,424 → 0,444), casi todo en capitalización (0,361 → 0,396). Ese es
 exactamente el costo de sacarlo si el grupo decide que no corresponde usarlo.
+
+## Búsqueda de hiperparámetros: no cambia casi nada
+
+Protocolo común con a.i (`scripts/barrido_rf.py`, detalle y resultados de los dos modelos en `docs/barrido_RF.md`): 21
+candidatos en 100 mil palabras, los 3 mejores de cada tarea más la base reentrenados con las 500 mil, gana el mejor
+F1 en val.
+
+| Tarea | Ganador en A2hp | F1 base | F1 ganador |
+| --- | --- | --- | --- |
+| `ini` | `max_depth=10`, `min_samples_leaf=10`, `sqrt` | 0,6288 | **0,6333** |
+| `fin` | la base | 0,3053 | 0,3053 |
+| `cap` | la base | 0,3964 | 0,3964 |
+
+- **El promedio sube +0,0015** (0,4435 → 0,4450), todo en `ini`, que prefiere árboles más chicos y regularizados.
+  En `fin` y `cap` la base gana la final. En A1 pasa lo mismo: +0,0008.
+- **La etapa 2 hizo falta**: en `cap`, el mejor candidato con 100 mil palabras (`max_features=1`,
+  `min_samples_leaf=20`, 0,423) cae a 0,381 con las 500 mil, por debajo de la base. Sin la final con todo train, la
+  búsqueda habría empeorado el modelo.
+- **`class_weight="balanced"` es lo peor del espacio**: los diez candidatos que lo usan quedan últimos en `ini`
+  (~0,38 contra ~0,63) y en `cap` (~0,29 contra ~0,39), y entre los últimos en `fin`. Train ya está balanceado por la clase más rara y val tiene la distribución
+  natural: pesar todavía más las clases raras hace que se predigan de más.
+- a.i, con la misma búsqueda, sube +0,008 (0,536 → 0,544, casi todo en `cap`): la brecha entre los dos modelos
+  pasa de 0,092 a 0,099, así que **no es un efecto del ajuste**.
+- Es la misma conclusión que la curva de aprendizaje, por otro lado: **el techo es la representación**. Ni más
+  datos ni otra configuración del bosque sacan más de once atributos.
+
+Las secciones siguientes son del modelo A2; las de A2hp (`resultados/rf_aii/A2hp_forma_tokens/`) son iguales en
+`fin` y `cap`, y en `ini` cambian en el tercer decimal.
 
 ## Comparación con a.i, clase por clase
 
@@ -118,9 +155,8 @@ predicen como minúscula, porque "pocos subtokens" es la señal de palabra comú
 
 ## Pendientes
 
-- **Búsqueda de hiperparámetros**: una compañera la está haciendo. Cuando termine se define si la corrió solo
-  para a.i o también para a.ii; si a.ii queda afuera, la hacemos nosotros. Hasta entonces a.ii usa la configuración
-  de a.i, que es lo que mantiene pareja la comparación.
-- `n_tokens`: **confirmado por el grupo el 2026-11-13**, el modelo a reportar es A2 (promedio 0,443).
+- Definir con el grupo qué par va al póster: los dos clásicos sin ajustar (A2 y a.i `embeddings`) o los dos
+  ajustados (A2hp y a.i `embeddings_hp`). Ver `docs/barrido_RF.md`.
+- `n_tokens`: **confirmado por el grupo el 2026-11-13**, el modelo a reportar es A2 (promedio 0,444).
 - Falta el lector del CSV de test de la cátedra y el escritor del CSV de predicciones, que son compartidos con a.i y
   con las RNN.

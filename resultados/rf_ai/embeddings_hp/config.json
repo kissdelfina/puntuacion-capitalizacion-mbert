@@ -1,0 +1,94 @@
+{
+  "modelo": "a.i",
+  "corrida": "embeddings_hp",
+  "entrada": "promedio de embeddings de mBERT (768)",
+  "palabras_train": 500000,
+  "palabras_val": 203287,
+  "notas": "a.i con búsqueda de hiperparámetros (scripts/barrido_rf.py: 21 candidatos, el mejor de cada tarea por F1 en val)",
+  "busqueda": {
+    "metodo": "candidatos sorteados (ParameterSampler) + base, en dos etapas, elegidos por F1 macro en val",
+    "n_candidatos": 21,
+    "palabras_etapa_1": 100000,
+    "finalistas_por_tarea": 3,
+    "n_estimators": 100,
+    "espacio": {
+      "max_depth": [
+        10,
+        20,
+        30,
+        null
+      ],
+      "min_samples_split": [
+        2
+      ],
+      "min_samples_leaf": [
+        1,
+        2,
+        5,
+        10,
+        20
+      ],
+      "nivel_max_features": [
+        0,
+        1,
+        2
+      ],
+      "class_weight": [
+        null,
+        "balanced"
+      ]
+    },
+    "niveles_max_features": [
+      "log2",
+      "sqrt",
+      0.1
+    ],
+    "semilla": 2026,
+    "codigo": "scripts/barrido_rf.py"
+  },
+  "candidato_ganador": {
+    "ini": 9,
+    "fin": 2,
+    "cap": 2
+  },
+  "parametros_por_tarea": {
+    "ini": {
+      "min_samples_split": 2,
+      "min_samples_leaf": 10,
+      "max_depth": 10,
+      "class_weight": null,
+      "max_features": "sqrt",
+      "n_estimators": 100,
+      "random_state": 2026
+    },
+    "fin": {
+      "min_samples_split": 2,
+      "min_samples_leaf": 20,
+      "max_depth": 30,
+      "class_weight": null,
+      "max_features": "log2",
+      "n_estimators": 100,
+      "random_state": 2026
+    },
+    "cap": {
+      "min_samples_split": 2,
+      "min_samples_leaf": 20,
+      "max_depth": 30,
+      "class_weight": null,
+      "max_features": "log2",
+      "n_estimators": 100,
+      "random_state": 2026
+    }
+  },
+  "tiempos_entrenamiento_s": {
+    "ini": 101.0,
+    "fin": 53.5,
+    "cap": 47.4
+  },
+  "f1": {
+    "ini": 0.6428745466967369,
+    "fin": 0.35859943847703973,
+    "cap": 0.6294196760207418,
+    "promedio": 0.5436312203981728
+  }
+}

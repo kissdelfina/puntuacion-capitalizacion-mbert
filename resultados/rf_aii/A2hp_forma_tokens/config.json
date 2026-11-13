@@ -1,0 +1,106 @@
+{
+  "modelo": "a.ii",
+  "corrida": "A2hp_forma_tokens",
+  "entrada": [
+    "largo",
+    "prop_vocales",
+    "n_acentos",
+    "pos_tilde",
+    "racha_consonantes",
+    "prop_letras_distintas",
+    "doble_consonante_extranjera",
+    "termina_en_mente",
+    "termina_en_cion",
+    "termina_en_ez",
+    "n_tokens"
+  ],
+  "palabras_train": 500000,
+  "palabras_val": 203287,
+  "notas": "a.ii A2 con búsqueda de hiperparámetros (scripts/barrido_rf.py: 21 candidatos, el mejor de cada tarea por F1 en val)",
+  "busqueda": {
+    "metodo": "candidatos sorteados (ParameterSampler) + base, en dos etapas, elegidos por F1 macro en val",
+    "n_candidatos": 21,
+    "palabras_etapa_1": 100000,
+    "finalistas_por_tarea": 3,
+    "n_estimators": 100,
+    "espacio": {
+      "max_depth": [
+        10,
+        20,
+        30,
+        null
+      ],
+      "min_samples_split": [
+        2
+      ],
+      "min_samples_leaf": [
+        1,
+        2,
+        5,
+        10,
+        20
+      ],
+      "nivel_max_features": [
+        0,
+        1,
+        2
+      ],
+      "class_weight": [
+        null,
+        "balanced"
+      ]
+    },
+    "niveles_max_features": [
+      1,
+      "sqrt",
+      0.8
+    ],
+    "semilla": 2026,
+    "codigo": "scripts/barrido_rf.py"
+  },
+  "candidato_ganador": {
+    "ini": 9,
+    "fin": 0,
+    "cap": 0
+  },
+  "parametros_por_tarea": {
+    "ini": {
+      "min_samples_split": 2,
+      "min_samples_leaf": 10,
+      "max_depth": 10,
+      "class_weight": null,
+      "max_features": "sqrt",
+      "n_estimators": 100,
+      "random_state": 2026
+    },
+    "fin": {
+      "max_depth": 20,
+      "min_samples_split": 5,
+      "min_samples_leaf": 1,
+      "class_weight": null,
+      "max_features": "sqrt",
+      "n_estimators": 100,
+      "random_state": 2026
+    },
+    "cap": {
+      "max_depth": 20,
+      "min_samples_split": 5,
+      "min_samples_leaf": 1,
+      "class_weight": null,
+      "max_features": "sqrt",
+      "n_estimators": 100,
+      "random_state": 2026
+    }
+  },
+  "tiempos_entrenamiento_s": {
+    "ini": 6.9,
+    "fin": 8.8,
+    "cap": 9.5
+  },
+  "f1": {
+    "ini": 0.6332567328218615,
+    "fin": 0.3053405766090265,
+    "cap": 0.3963696080312611,
+    "promedio": 0.444988972487383
+  }
+}
