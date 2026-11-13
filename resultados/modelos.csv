@@ -10,8 +10,10 @@ RNN B6c_h512_drop02,val,0.8403,0.749,0.8389,0.8094,24956995,scripts/rnn.py,biRNN
 RNN B6_drop02,val,0.8382,0.7437,0.8391,0.807,24956995,scripts/rnn.py,biRNN B6_drop02,2026-11-11 00:10
 RNN B8b_wd1e-1,val,0.8379,0.7462,0.8353,0.8065,24956995,scripts/rnn.py,biRNN B8b_wd1e-1,2026-11-11 13:04
 RNN birnn_2capas_s2,val,0.8321,0.7441,0.8421,0.8061,24956995,scripts/rnn.py,tanda capas (13/11): --bidireccional --capas 2 --dropout 0.2 --semilla 2027,2026-11-13 00:59
+RNN birnn_3capas_d0,val,0.8393,0.7477,0.8283,0.8051,24956995,scripts/rnn.py,capas sin dropout (13/11): --bidireccional --capas 3 --dropout 0,2026-11-13 12:29
 RNN birnn_2capas,val,0.8353,0.744,0.8338,0.8044,24956995,scripts/rnn.py,tanda capas (13/11): --bidireccional --capas 2 --dropout 0.2,2026-11-13 00:13
 RNN B2a_capas2,val,0.8349,0.7378,0.8347,0.8025,24956995,scripts/rnn.py,biRNN B2a_capas2,2026-11-10 22:28
+RNN birnn_2capas_d0,val,0.8347,0.7399,0.8319,0.8021,24956995,scripts/rnn.py,capas sin dropout (13/11): --bidireccional --capas 2 --dropout 0,2026-11-13 12:05
 RNN B3_proy256,val,0.8298,0.7292,0.8263,0.7951,24956995,scripts/rnn.py,biRNN B3_proy256,2026-11-10 23:00
 RNN B2b_capas3,val,0.828,0.7252,0.8319,0.795,24956995,scripts/rnn.py,biRNN B2b_capas3,2026-11-10 22:48
 RNN B5_h512,val,0.8279,0.7202,0.82,0.7893,24956995,scripts/rnn.py,biRNN B5_h512,2026-11-10 23:55
@@ -29,7 +31,9 @@ RNN c2_shift2,val,0.8092,0.6954,0.7988,0.7678,24956995,scripts/rnn.py,"corrida 2
 RNN B0_lr0.001,val,0.8072,0.6697,0.7852,0.754,24956995,scripts/rnn.py,biRNN B0_lr0.001,2026-11-10 22:09
 RNN c3_alfa05,val,0.7732,0.6813,0.7809,0.7451,24956995,scripts/rnn.py,"corrida 3: pesos de clase alfa 0,5 (k 3)",2026-11-10 19:11
 RNN B0_lr0.0003,val,0.7767,0.617,0.7204,0.7047,24956995,scripts/rnn.py,biRNN B0_lr0.0003,2026-11-10 22:07
+RNN rnn_3capas_d0,val,0.7318,0.5309,0.6529,0.6385,24956995,scripts/rnn.py,capas sin dropout (13/11): --capas 3 --dropout 0,2026-11-13 12:37
 RNN c4a_base_h512,val,0.7375,0.5277,0.6474,0.6376,24956995,scripts/rnn.py,"corrida 4a: h 512 (base, k 0, dropout 0)",2026-11-11 10:24
+RNN rnn_2capas_d0,val,0.7269,0.5338,0.635,0.6319,24956995,scripts/rnn.py,capas sin dropout (13/11): --capas 2 --dropout 0,2026-11-13 12:12
 RNN rnn_3capas,val,0.7327,0.5235,0.6393,0.6318,24956995,scripts/rnn.py,tanda capas (13/11): --capas 3 --dropout 0.2,2026-11-13 00:46
 RNN rnn_2capas_s2,val,0.7321,0.5262,0.636,0.6314,24956995,scripts/rnn.py,tanda capas (13/11): --capas 2 --dropout 0.2 --semilla 2027,2026-11-13 01:06
 RNN c3c_base_drop0,val,0.7275,0.5246,0.6378,0.6299,24956995,scripts/rnn.py,"corrida 3c: dropout 0 (base, k 0)",2026-11-10 19:30
@@ -48,9 +52,13 @@ RF a.ii A2_forma_tokens,val,0.6288,0.3053,0.3964,0.4435,500000,scripts/rf.py,a.i
 RF a.ii A1hp_forma,val,0.6234,0.2908,0.3611,0.4251,500000,scripts/rf.py,"a.ii A1 con búsqueda de hiperparámetros (scripts/barrido_rf.py: 21 candidatos, el mejor de cada tarea por F1 en val)",2026-11-13 13:13
 RF a.ii A1_forma,val,0.623,0.29,0.36,0.4243,500000,scripts/rf.py,a.ii con los 10 atributos de forma de la palabra,2026-11-13 13:04
 RNN birnn_3capas,val_completo,0.8483,0.7533,0.8525,0.818,24956995,scripts/rnn.py,tanda capas (13/11): --bidireccional --capas 3 --dropout 0.2,2026-11-13 00:38
+RNN birnn_3capas_d0,val_completo,0.8469,0.7497,0.8484,0.815,24956995,scripts/rnn.py,capas sin dropout (13/11): --bidireccional --capas 3 --dropout 0,2026-11-13 12:29
 RNN birnn_2capas,val_completo,0.8424,0.7442,0.8504,0.8123,24956995,scripts/rnn.py,tanda capas (13/11): --bidireccional --capas 2 --dropout 0.2,2026-11-13 00:13
 RNN birnn_2capas_s2,val_completo,0.8407,0.7429,0.849,0.8109,24956995,scripts/rnn.py,tanda capas (13/11): --bidireccional --capas 2 --dropout 0.2 --semilla 2027,2026-11-13 00:59
+RNN birnn_2capas_d0,val_completo,0.8428,0.7416,0.8479,0.8108,24956995,scripts/rnn.py,capas sin dropout (13/11): --bidireccional --capas 2 --dropout 0,2026-11-13 12:05
 RNN birnn_basica,val_completo,0.831,0.7051,0.8285,0.7882,24956995,scripts/rnn.py,,2026-11-12 22:19
+RNN rnn_3capas_d0,val_completo,0.7313,0.5375,0.6427,0.6372,24956995,scripts/rnn.py,capas sin dropout (13/11): --capas 3 --dropout 0,2026-11-13 12:37
+RNN rnn_2capas_d0,val_completo,0.7293,0.5366,0.6422,0.636,24956995,scripts/rnn.py,capas sin dropout (13/11): --capas 2 --dropout 0,2026-11-13 12:12
 RNN rnn_2capas_s2,val_completo,0.7305,0.5311,0.6428,0.6348,24956995,scripts/rnn.py,tanda capas (13/11): --capas 2 --dropout 0.2 --semilla 2027,2026-11-13 01:06
 RNN rnn_3capas,val_completo,0.731,0.5276,0.6397,0.6328,24956995,scripts/rnn.py,tanda capas (13/11): --capas 3 --dropout 0.2,2026-11-13 00:46
 RNN rnn_2capas,val_completo,0.7272,0.5258,0.6351,0.6294,24956995,scripts/rnn.py,tanda capas (13/11): --capas 2 --dropout 0.2,2026-11-13 00:20
