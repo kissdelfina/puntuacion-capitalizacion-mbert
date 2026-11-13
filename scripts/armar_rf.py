@@ -1,10 +1,14 @@
 """Dataset del RF (modelos a.i y a.ii): una fila por palabra, sacada de las mismas ventanas que la RNN.
 
-    python scripts/armar_rf.py              # dataset completo
-    python scripts/armar_rf.py --vecinos    # agrega {split}_X_vec.npy a un dataset ya armado
+    python scripts/armar_rf.py                    # dataset completo
+    python scripts/armar_rf.py --sin-embeddings   # todo menos {split}_X_emb.npy (modelo a.ii)
+    python scripts/armar_rf.py --vecinos          # agrega {split}_X_vec.npy a un dataset ya armado
 
 Entrada: data/processed/tokens/{split}.parquet, data/processed/instancias/{split}.parquet (para la palabra) y
-data/processed/mbert_word_embeddings.npy.
+data/processed/mbert_word_embeddings.npy (solo para los embeddings: con --sin-embeddings no hace falta).
+
+Las filas elegidas son exactamente las mismas con y sin --sin-embeddings: el muestreo depende solo de la semilla,
+los embeddings no tocan el generador aleatorio. Así a.i y a.ii se comparan fila a fila.
 Salida en data/processed/rf/:
     {split}_X_emb.npy        float32 (N, 768): promedio de los embeddings de los tokens de la palabra (modelo a.i)
     {split}_y.npy            int8 (N, 3): columnas ini (0 nada, 1 '¿'), fin (0 nada, 1 ',', 2 '.', 3 '?'), cap (0-3)
@@ -107,7 +111,9 @@ def procesar(split, E, rng):
     sel, cuota = elegir(split, w, rng)
     s = w.iloc[sel].reset_index(drop=True)
 
-    X = promedios(E, ids, s["primero"].to_numpy(), s["ultimo"].to_numpy())
+    if E is not None:
+        np.save(SALIDA / f"{split}_X_emb.npy",
+                promedios(E, ids, s["primero"].to_numpy(), s["ultimo"].to_numpy()))
     y = s[["ini", "fin", "cap"]].to_numpy(np.int8)
     entradas = pd.read_parquet(PROCESADOS / "instancias" / f"{split}.parquet", columns=["id", "entrada"])
     assert (entradas["id"].to_numpy() == t["id"].to_numpy()).all()
@@ -118,7 +124,6 @@ def procesar(split, E, rng):
                          "palabra": palabras, "n_tokens": (s["ultimo"] - s["primero"] + 1).to_numpy(np.int16),
                          "grupo": s["grupo"].to_numpy(), "ini": y[:, 0], "fin": y[:, 1], "cap": y[:, 2]})
 
-    np.save(SALIDA / f"{split}_X_emb.npy", X)
     np.save(SALIDA / f"{split}_y.npy", y)
     meta.to_parquet(SALIDA / f"{split}_palabras.parquet", index=False)
 
@@ -157,9 +162,13 @@ def vecinos(split, E):
 
 if __name__ == "__main__":
     import sys
-    if not EMBEDDINGS.exists():
-        raise SystemExit(f"Falta {EMBEDDINGS}: generarlo con scripts/extraer_embeddings.py")
-    E = np.load(EMBEDDINGS)
+    sin_emb = "--sin-embeddings" in sys.argv
+    if sin_emb and "--vecinos" in sys.argv:
+        raise SystemExit("--vecinos son embeddings: no se puede con --sin-embeddings")
+    if not sin_emb and not EMBEDDINGS.exists():
+        raise SystemExit(f"Falta {EMBEDDINGS}: generarlo con scripts/extraer_embeddings.py, "
+                         f"o correr con --sin-embeddings si no se necesitan (modelo a.ii)")
+    E = None if sin_emb else np.load(EMBEDDINGS)
     if "--vecinos" in sys.argv:
         for split in ("train", "val", "test"):
             vecinos(split, E)
@@ -167,7 +176,7 @@ if __name__ == "__main__":
     SALIDA.mkdir(parents=True, exist_ok=True)
     rng = np.random.default_rng(SEED)
     manifest = {"config": {"seed": SEED, "palabras_train": PALABRAS_TRAIN, "fraccion_eval": FRACCION_EVAL,
-                           "grupos": GRUPOS}}
+                           "grupos": GRUPOS, "embeddings": not sin_emb}}
     for split in ("train", "val", "test"):
         manifest[split] = procesar(split, E, rng)
     (SALIDA / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
