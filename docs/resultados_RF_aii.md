@@ -14,9 +14,12 @@ sobre el conjunto común de val (203.287 palabras). Artefactos de cada corrida: 
 | a.i — promedio de embeddings | 768 | 0,638 | 0,358 | 0,612 | 0,536 |
 | c — BiRNN `B9_capas3` | secuencia | 0,851 | 0,769 | 0,847 | 0,822 |
 
-**Modelo final de a.ii (`A2_forma_tokens`): F1 promedio 0,443 en validación y 0,442 en test** (ini 0,637 · fin 0,305
-· cap 0,384). La diferencia de 0,001 entre validación y test dice que no hay sobreajuste. Treinta segundos de
-entrenamiento, contra cinco minutos de a.i.
+**Modelo final de a.ii (`A2_forma_tokens`): F1 promedio 0,443 en validación** (ini 0,629 · fin 0,305 · cap 0,396).
+Treinta segundos de entrenamiento, contra cinco minutos de a.i.
+
+**Sin evaluación en test.** Ningún modelo del grupo se evaluó todavía en test: las 36 filas de
+`resultados/modelos.csv` son de validación. Esa pasada se hace una sola vez, al final y para los cuatro modelos a la
+vez, cuando el grupo lo coordine.
 
 `n_tokens` aporta **+0,019** al promedio (0,425 → 0,443), casi todo en capitalización (0,361 → 0,396). Ese es
 exactamente el costo de sacarlo si el grupo decide que no corresponde usarlo.

@@ -16,7 +16,9 @@ Borrador de trabajo: todavía no se implementó nada. Las decisiones abiertas es
 | c BiRNN `B9_capas3` (hecho) | secuencia de embeddings | 0,851 | 0,769 | 0,847 | 0,822 |
 
 Las tres se miden igual: F1 macro a nivel palabra (2 / 4 / 4 clases) sobre el **conjunto común de val** (las ~203 mil
-palabras de `data/processed/rf/val_palabras.parquet`), con `scripts/metricas.py`. El test no se mira hasta el final.
+palabras de `data/processed/rf/val_palabras.parquet`), con `scripts/metricas.py`. **El test no se toca**: ningún
+modelo del grupo se evaluó ahí todavía, y esa pasada se hace una sola vez, al final y para los cuatro modelos a la
+vez, cuando el grupo lo coordine.
 
 Nota: a.i calculó el F1 con `f1_score(average="macro")` propio y no registró en `resultados/modelos.csv`. Sobre val
 completo da el mismo número que `metricas.f1_tareas`, pero a.ii va a usar `metricas.py` y `metricas.registrar`, que es
@@ -157,7 +159,7 @@ el F1 promedio. Todo en CPU local, estimado muy por debajo de una hora en total.
 | A2 | A1 + `n_tokens` | 11 | **← a.ii completo**; la diferencia con A1 es exactamente el costo de sacar `n_tokens` si el grupo lo rechaza |
 | A3 | Ablación: A2 + posición en la ventana | 13 | medir el artefacto de los bordes y documentarlo |
 | A4 | Curva de aprendizaje (10k → 500k) e importancias | — | espejo de la sección 7 de a.i; permutation importance |
-| A5 | **Test, una sola vez**, con el modelo elegido | — | número final del póster |
+| — | **Test** | — | **no se corre**: queda para una pasada única de todo el grupo, al final |
 
 No hay corrida de barrido de hiperparámetros: ver "Modelo" más arriba.
 
@@ -204,12 +206,14 @@ palabra, no solo sus índices.
 
 ## 10. Decisiones abiertas
 
-1. **¿Se barren hiperparámetros?** Hoy no, para que la comparación con a.i sea pareja. El usuario lo define con
+1. **¿Cuándo se evalúa en test?** a.ii no lo evalúa por su cuenta. Hay que coordinar con el grupo una pasada
+   única para los cuatro modelos, al final, para que la tabla del póster sea homogénea.
+2. **¿Se barren hiperparámetros?** Hoy no, para que la comparación con a.i sea pareja. El usuario lo define con
    el grupo: en los dos modelos o en ninguno.
-2. **`n_tokens` queda en duda.** Se usa (es el mejor atributo para `cap 2`), pero el usuario lo tiene que consultar
+3. **`n_tokens` queda en duda.** Se usa (es el mejor atributo para `cap 2`), pero el usuario lo tiene que consultar
    con sus compañeros: sale del tokenizador, no de la tabla de embeddings, pero es discutible frente a un
    "sin utilizar embeddings". La diferencia entre las corridas A1 y A2 mide exactamente cuánto cuesta sacarlo.
-3. **¿Agregamos las filas de a.i a `resultados/modelos.csv`?** Hoy la tabla del póster solo tiene RNN y BiRNN.
+4. **¿Agregamos las filas de a.i a `resultados/modelos.csv`?** Hoy la tabla del póster solo tiene RNN y BiRNN.
 
 ## 11. Anexo: defecto de datos encontrado el 2026-11-12
 
