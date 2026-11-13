@@ -87,7 +87,7 @@ contra 13,5 % de base), porque en español la tilde no marca solo la tonicidad s
 
 | # | Atributo | Tipo | Definición | Medido |
 | --- | --- | --- | --- | --- |
-| 11 | `n_tokens` | entero | en cuántos subtokens de mBERT se parte la palabra (viene en el parquet) | `cap 2` promedia 3,88 subtokens contra 1,46–1,95 del resto. ⚠️ **en duda**, ver decisión abierta 1 |
+| 11 | `n_tokens` | entero | en cuántos subtokens de mBERT se parte la palabra (viene en el parquet) | `cap 2` promedia 3,88 subtokens contra 1,46–1,95 del resto. Confirmado por el grupo el 2026-11-13 |
 
 ### Medidos y descartados
 
@@ -143,9 +143,9 @@ El motivo: a.i **no barrió nada**: entrena sus 21 Random Forest (3 tareas + 18 
 única configuración elegida a ojo. Si a.ii barriera, parte de la diferencia entre los dos modelos pasaría a ser
 "uno está ajustado y el otro no" en vez de "embeddings contra atributos a mano", que es lo que el TP quiere medir.
 
-**Pendiente de respuesta**: el usuario lo va a definir con el grupo, y la decisión es barrer en los dos modelos o
-en ninguno. Dato para esa charla: con 11 atributos cada modelo de a.ii tarda ~10 s y cada uno de a.i ~100 s, así
-que un barrido equivalente en a.i son horas.
+**Estado al 2026-11-13**: una compañera va a hacer la búsqueda. Cuando termine se define si la corrió solo para
+a.i o también para a.ii; si a.ii queda afuera, la hacemos nosotros. Hasta entonces, no correr barridos: el usuario
+avisa. Dato útil: con 11 atributos cada modelo de a.ii tarda ~10 s y cada uno de a.i ~100 s.
 
 ## 6. Corridas planificadas
 
@@ -208,12 +208,12 @@ palabra, no solo sus índices.
 
 1. **¿Cuándo se evalúa en test?** a.ii no lo evalúa por su cuenta. Hay que coordinar con el grupo una pasada
    única para los cuatro modelos, al final, para que la tabla del póster sea homogénea.
-2. **¿Se barren hiperparámetros?** Hoy no, para que la comparación con a.i sea pareja. El usuario lo define con
-   el grupo: en los dos modelos o en ninguno.
-3. **`n_tokens` queda en duda.** Se usa (es el mejor atributo para `cap 2`), pero el usuario lo tiene que consultar
-   con sus compañeros: sale del tokenizador, no de la tabla de embeddings, pero es discutible frente a un
-   "sin utilizar embeddings". La diferencia entre las corridas A1 y A2 mide exactamente cuánto cuesta sacarlo.
-4. **¿Agregamos las filas de a.i a `resultados/modelos.csv`?** Hoy la tabla del póster solo tiene RNN y BiRNN.
+2. **¿Se barren hiperparámetros?** Una compañera está haciendo la búsqueda. Cuando termine se ve si la corrió
+   solo para a.i o también para a.ii; si a.ii queda afuera, la hacemos nosotros. Hasta entonces a.ii se queda con
+   la configuración de a.i y no se corre ningún barrido.
+
+**Cerradas**: `n_tokens` **se usa** (confirmado por el grupo el 2026-11-13), y las filas de a.i ya están cargadas
+en `resultados/modelos.csv`.
 
 ## 11. Anexo: defecto de datos encontrado el 2026-11-12
 

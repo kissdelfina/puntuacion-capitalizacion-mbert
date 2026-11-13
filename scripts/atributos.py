@@ -8,8 +8,9 @@ se limpian: si el test de la cátedra trae artefactos parecidos, conviene que el
 
 Ningún atributo puede mirar mayúsculas ni puntuación final (son las etiquetas), ni los vecinos, ni la posición en la
 ventana, ni el corpus. Diez salen de la forma de la palabra; el único que no es `n_tokens`, que viene de la
-tokenización de mBERT y está **en duda** (ver `docs/plan_RF_aii.md`, decisión abierta 1): por eso es opcional y la
-diferencia entre las corridas A1 y A2 mide cuánto cuesta sacarlo.
+tokenización de mBERT. El grupo confirmó el 2026-11-13 que vale usarlo: sale del tokenizador, no de la tabla de
+embeddings, y el CSV de evaluación ya viene tokenizado. Sigue siendo opcional en la firma porque la diferencia
+entre las corridas A1 y A2 es la ablación que mide cuánto aporta.
 
 Los números de cada atributo (qué tan bien separa cada clase, medido sobre train) están en `docs/plan_RF_aii.md`.
 """

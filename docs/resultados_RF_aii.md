@@ -118,8 +118,9 @@ predicen como minúscula, porque "pocos subtokens" es la señal de palabra comú
 
 ## Pendientes
 
-- `n_tokens` está **a confirmar con el grupo**. Si se cae, el modelo a reportar es A1 (promedio 0,425).
-- **Búsqueda de hiperparámetros**: hoy no se hace, para que la comparación con a.i sea pareja (a.i tampoco barrió).
-  El grupo define si se barre en los dos modelos o en ninguno.
+- **Búsqueda de hiperparámetros**: una compañera la está haciendo. Cuando termine se define si la corrió solo
+  para a.i o también para a.ii; si a.ii queda afuera, la hacemos nosotros. Hasta entonces a.ii usa la configuración
+  de a.i, que es lo que mantiene pareja la comparación.
+- `n_tokens`: **confirmado por el grupo el 2026-11-13**, el modelo a reportar es A2 (promedio 0,443).
 - Falta el lector del CSV de test de la cátedra y el escritor del CSV de predicciones, que son compartidos con a.i y
   con las RNN.
