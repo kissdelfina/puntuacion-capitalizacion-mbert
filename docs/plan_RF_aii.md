@@ -56,171 +56,164 @@ Consecuencia que hay que asumir y escribir en el póster: **hay un techo estruct
 *después* de la palabra. Sin vecinos, ningún atributo ve eso. Donde a.ii puede competir —y quizá ganar— es en
 `cap 2`, `cap 3` e `ini` (`¿`), que son propiedades de la palabra misma.
 
-## 4. Los atributos
+## 4. Los atributos (decididos el 2026-11-12)
 
-Objetivo: **entre 10 y 15 atributos**, todos interpretables y defendibles de memoria en la devolución.
+**14 atributos**, todos interpretables y defendibles de memoria en la devolución. Se calculan solo con la palabra:
+nada de vecinos, de posición ni de metadatos del corpus.
 
-### Bloque A — forma de la palabra (9)
+### Bloque A — forma de la palabra (10)
 
-| # | Atributo | Tipo | Definición operativa | Para qué sirve |
+| # | Atributo | Tipo | Definición | Para qué sirve |
 | --- | --- | --- | --- | --- |
-| 1 | `largo` | entero | cantidad de caracteres | siglas y monoletras (`cap 1` incluye palabras de 1 letra); correlaciona con rareza |
-| 2 | `prop_vocales` | float 0–1 | vocales / letras | separa siglas (`pbi`, `fmi`, `onu` → `cap 3`) de palabras españolas |
-| 3 | `n_acentos` | entero | cuenta de `á é í ó ú ü` | marca palabra española y, sobre todo, **interrogativos** (`qué`, `cómo`, `dónde`, `cuándo`, `quién`, `cuál`) → `ini` |
+| 1 | `largo` | entero | cantidad de caracteres | **medido**: `cap 3` promedia 3,33 letras y `cap 2` 9,46, contra 4,7-5,6 del resto |
+| 2 | `prop_vocales` | float 0–1 | vocales / caracteres | siglas (`pbi`, `fmi`) contra palabras españolas: 0,40 en `cap 3` contra 0,47 en `cap 0` |
+| 3 | `n_acentos` | entero | cuenta de `á é í ó ú ü` | marca palabra española y, sobre todo, los **interrogativos** (`qué`, `cómo`, `dónde`) → `ini` |
 | 4 | `racha_consonantes` | entero | racha consonántica más larga | siglas y extranjerismos |
-| 5 | `prop_digitos` | float 0–1 | dígitos / caracteres | números → `cap 0`, y frecuentes antes de coma (fechas, enumeraciones) |
-| 6 | `signo_interno` | categórica (nada / `'` / `-` / `,`) | primer signo interno que aparece | casi el único indicio directo de **`cap 2`** (`mcdonald's`) y de compuestos (`estado-nación`) |
-| 7 | `tiene_letra_rara` | booleano | contiene `k`, `w`, `ç` o los dígrafos `sh`, `ck`, `th` | extranjerismos y nombres propios → `cap 1/2/3` |
-| 8 | `sufijo3` | categórica top-K | últimas 3 letras (`otro` si no está entre las K más frecuentes de train) | **el clásico del etiquetado morfosintáctico**: `-ción`, `-mente`, `-ar/-er/-ir`, `-ez`, plural `-s`; da categoría gramatical sin diccionario |
-| 9 | `prefijo2` | categórica top-K | primeras 2 letras | `mc`, `des`, `in`, `re`; también apellidos extranjeros |
+| 5 | `prop_digitos` | float 0–1 | dígitos / caracteres | números → `cap 0`; frecuentes antes de coma (fechas, enumeraciones) |
+| 6 | `tiene_apostrofo` | booleano | contiene `'` | `o'neill`, `mcdonald's` → `cap 2` |
+| 7 | `tiene_guion` | booleano | contiene `-` | `coca-cola`, `al-qaeda`, `estado-nación` → `cap 2` |
+| 8 | `termina_en_mente` | booleano | termina en `mente` | adverbios: casi nunca llevan mayúscula, suelen ir con coma |
+| 9 | `termina_en_cion` | booleano | termina en `ción` o `ciones` | sustantivos abstractos (se toma el morfema, no solo el singular) |
+| 10 | `termina_en_ez` | booleano | termina en `ez` | apellidos (`pérez`, `lópez`) → `cap 1`, y sustantivos (`vejez`) |
+
+Las tres terminaciones son las que pidió el usuario explícitamente, **y ninguna más**: nada de sufijos de 3 letras
+de alta cardinalidad. Son banderas sí/no, legibles en el gráfico de importancias y fáciles de defender.
 
 ### Bloque B — rareza (2)
 
-| # | Atributo | Tipo | Definición operativa | Para qué sirve |
+| # | Atributo | Tipo | Definición | Para qué sirve |
 | --- | --- | --- | --- | --- |
-| 10 | `n_tokens` | entero | en cuántos subtokens de mBERT se parte la palabra (ya está en el parquet) | proxy fuerte de "palabra rara / nombre propio / sigla", y está disponible en el test (viene tokenizado) |
-| 11 | `log_freq` | float | `log(1 + veces que la palabra aparece en el pool de train)` | separa palabra común de nombre propio; `0` = no vista |
+| 11 | `n_tokens` | entero | en cuántos subtokens de mBERT se parte la palabra (viene en el parquet) | **el atributo más discriminante que medimos**: `cap 2` promedia 3,88 subtokens contra 1,46-1,95 del resto. ⚠️ **en duda**, ver decisión abierta 1 |
+| 12 | `log_freq` | float | `log(1 + veces que la palabra aparece en el train)` | separa palabra común de nombre propio o sigla; `0` = nunca vista |
 
-### Bloque C — listas cerradas (1)
+### Bloque C — listas cerradas (2)
 
-| # | Atributo | Tipo | Definición operativa | Para qué sirve |
+| # | Atributo | Tipo | Definición | Para qué sirve |
 | --- | --- | --- | --- | --- |
-| 12 | `clase_funcional` | categórica | interrogativo / artículo-preposición-conjunción / pronombre / auxiliar (`ser`, `estar`, `haber`) / otra | el grupo "interrogativo" es la señal más directa para `¿`; las funcionales casi nunca son `cap`≠0 ni llevan `.` |
+| 13 | `clase_funcional` | categórica (5 valores) | interrogativo / artículo-preposición-conjunción / pronombre / auxiliar (`ser`, `estar`, `haber`) / otra | el grupo "interrogativo" es la señal más directa para `¿` |
+| 14 | `tiene_letra_rara` | booleano | contiene `k`, `w`, `ç`, o los dígrafos `sh`, `ck`, `th` | extranjerismos y nombres propios → `cap 1/2/3` |
 
-Las listas son fijas y cortas (~150 palabras en total), escritas a mano en `scripts/atributos.py`.
+Las listas son fijas y cortas (~150 palabras), escritas a mano en `scripts/atributos.py`. `clase_funcional` es la
+única categórica y tiene 5 valores, así que entra como entero sin problema.
 
-### Bloque D — diccionario del train (3 atributos, 4 columnas) · **decisión abierta**
+### Descartado: el diccionario del train (bloque D)
 
-Es el **"diccionario de palabras vistas en entrenamiento" que la propia consigna sugiere** para `cap 2`, generalizado
-a las tres tareas: para cada palabra, con qué frecuencia apareció con cada etiqueta en train.
+**Decisión del 2026-11-12: no se usa.** Era la idea de darle al modelo, para cada palabra, con qué frecuencia
+apareció capitalizada / con coma / con punto / con `¿` en el corpus de entrenamiento (lo que la consigna sugiere
+para `cap 2`). Se descartó porque se parece más a memorizar un diccionario que a describir la palabra con
+atributos, que es lo que pide el punto a.ii.
 
-| # | Atributo | Tipo | Definición operativa | Para qué sirve |
-| --- | --- | --- | --- | --- |
-| 13 | `p_mayuscula` | float | proporción de veces que la palabra apareció con `cap`≠0 en train | `madrid` ≈ 1, `este` ≈ 0,1 → lo más informativo para `cap` |
-| 14 | `p_apertura` | float | proporción de veces que llevó `¿` delante | `ini` |
-| 15 | `p_punto`, `p_coma` | float ×2 | proporción de veces que llevó `.` o `,` detrás | `fin`; es lo máximo que se puede hacer para `fin` sin ver el vecino |
+Hay que asumir las consecuencias y escribirlas en el póster, porque están medidas:
 
-Cómo se calcula, para que sea honesto:
+- **`cap 0` y `cap 1` son indistinguibles por la forma**: 0,47 contra 0,46 de proporción de vocales, 5,63 contra
+  4,66 letras, 1,46 contra 1,52 subtokens. `cap 1` es sobre todo "primera palabra de la oración", que la palabra
+  aislada no puede ver.
+- **`fin` tampoco se ve en la forma**: las cuatro clases están entre 4,50 y 6,15 letras de promedio. Las palabras
+  que cierran pregunta en los datos son `tal`, `vas`, `pasa`, `bien`, `eso`, `jueves`: palabras cualquiera.
+- **Donde a.ii sí puede competir, e incluso ganarle a a.i, es en `cap 2` y `cap 3`**, que son propiedades visibles
+  de la palabra (largo, subtokens, apóstrofo, guion, proporción de vocales).
 
-- Una pasada por `instancias/train.parquet` etiquetando con `scripts/etiquetas.py` (la única fuente de etiquetas), que
-  acumula **conteos** por palabra: `n`, `n_cap1`, `n_cap2`, `n_cap3`, `n_ini`, `n_coma`, `n_punto`, `n_pregunta`.
-  Se cachea en `data/processed/rf/diccionario_train.parquet` (~25 M palabras → unas cuantas cientos de miles de
-  entradas únicas).
-- **Solo del split de train.** Nunca de val/test.
-- **Leave-one-out en las filas de train**: a cada fila se le resta su propia etiqueta del conteo antes de dividir, para
-  que las palabras vistas una sola vez no se autodelaten y el RF no aprenda a copiar la etiqueta.
-- **Suavizado aditivo** hacia el prior global (`m ≈ 5`), así una palabra vista 2 veces no da una probabilidad de 1,0.
-- Palabra no vista en train → se queda con el prior global; el caso se reconoce igual por `log_freq = 0`.
+Lo honesto, entonces, es que **a.ii va a quedar por debajo de a.i en el promedio** y la discusión del póster es
+*por qué*: el promedio de embeddings es una representación léxica rica que distingue `madrid` de `mañana`, y
+14 números de superficie no.
 
-Lo que está en juego: este bloque es casi con seguridad lo que hace que **a.ii le gane a a.i** (el argumento lindo del
-póster: atributos a mano bien hechos superan al promedio de embeddings estáticos). El contraargumento es que convierte
-parte del RF en una tabla de consulta. Por eso el plan mide las dos versiones.
+### Lo que también queda afuera
 
-### Lo que queda afuera, y por qué
-
-- **Posición en la ventana** (`palabra_idx`, `palabra_idx / n_palabras`). `armar_instancias.py` corta el **92 % de los
-  bordes en fin de oración**, así que "última palabra de la ventana" equivale casi siempre a "fin de oración": subiría
-  el F1 de val de forma artificial y no sabemos si el test de la cátedra viene cortado igual. Se mide **solo como
-  ablación documentada** (corrida A6b), nunca en el modelo principal.
+- **Posición en la ventana** (`palabra_idx`, `palabra_idx / n_palabras`). `armar_instancias.py` corta el **92 % de
+  los bordes en fin de oración**, así que "última palabra de la ventana" equivale casi siempre a "fin de oración":
+  inflaría el F1 de val y no sabemos si el test de la cátedra viene cortado igual. Solo como ablación documentada.
 - **`corpus`**: metadato que en el test no vamos a tener.
-- **Listas ad hoc** tipo "palabras que suelen llevar coma" (`embargo`, `además`, `ejemplo`): el bloque D las aprende
-  sola y mejor.
-- **Promedio de embeddings, o cualquier función de ellos**: es a.i.
-
-### Cómo entran las categóricas en el RF
-
-`RandomForestClassifier` de sklearn no tiene soporte nativo de categóricas. `sufijo3`, `prefijo2`, `signo_interno` y
-`clase_funcional` se codifican **ordinal con tope de cardinalidad**: se quedan las K categorías más frecuentes de train
-(K ≈ 300 para `sufijo3`, ≈ 200 para `prefijo2`) y el resto va a `otro`. El orden es arbitrario, pero los árboles
-profundos lo parten sin problema, y mantiene el conteo en 15 columnas. La alternativa (one-hot) daría particiones más
-limpias pero infla a cientos de columnas y rompe el "10 a 15 atributos" (ver decisión abierta 3).
+- **Sufijos y prefijos de alta cardinalidad**: descartados a favor de las tres banderas.
 
 ## 5. Modelo
 
-Tres `RandomForestClassifier` independientes, uno por tarea (`ini`, `fin`, `cap`), igual que a.i: mismo diseño, así la
-comparación mide los atributos y nada más. Predicción = `argmax`, sin corregir priors (convención de `metricas.py`).
+Tres `RandomForestClassifier` independientes, uno por tarea (`ini`, `fin`, `cap`), igual que a.i: mismo diseño, así
+la comparación mide los atributos y nada más. Predicción = `argmax`, sin corregir priors (convención de
+`metricas.py`).
 
-Punto de partida de hiperparámetros, el de a.i: `n_estimators=100`, `max_depth=20`, `min_samples_split=5`,
-`random_state=2026`, `n_jobs=-1`. Con 15 atributos en vez de 768 el entrenamiento es mucho más rápido (estimado
-decenas de segundos por tarea, contra ~100 s de a.i), así que hay margen para barrer de verdad:
+Punto de partida, el de a.i: `n_estimators=100`, `max_depth=20`, `min_samples_split=5`, `random_state=2026`,
+`n_jobs=-1`. Con 14 atributos en vez de 768 el entrenamiento pasa de ~100 s por tarea a segundos, así que hay
+margen para barrer:
 
-| Hiperparámetro | Valores a probar | Por qué |
+| Hiperparámetro | Valores | Por qué |
 | --- | --- | --- |
-| `n_estimators` | 100 → 300 | con pocos atributos, barato |
-| `max_depth` | 20, 30, `None` | las categóricas ordinales necesitan profundidad |
-| `min_samples_leaf` | 1, 5, 20 | control de sobreajuste con `log_freq` y el bloque D |
-| `max_features` | `sqrt`, 0,5 | con 15 atributos, `sqrt` (≈4) puede ser demasiado poco |
-| `class_weight` | `None`, `balanced_subsample` | train ya viene balanceado por la clase más rara, así que `None` es la base |
+| `n_estimators` | 100 → 300 | con pocos atributos es barato |
+| `max_depth` | 20, 30, `None` | 14 atributos numéricos necesitan profundidad para combinarse |
+| `min_samples_leaf` | 1, 5, 20 | control de sobreajuste |
+| `max_features` | `sqrt` (≈4), 0,5, `None` | con 14 atributos, `sqrt` puede ser demasiado poco |
+| `class_weight` | `None`, `balanced_subsample` | el train ya viene balanceado, así que `None` es la base |
 
 ## 6. Corridas planificadas
 
-Cadena incremental, al estilo de `docs/plan_biRNN.md`: cada corrida parte de la mejor y el cambio se queda si sube el
-F1 promedio. Todo en CPU local; el total estimado está muy por debajo de una hora.
+Cadena incremental al estilo de `docs/plan_biRNN.md`: cada corrida parte de la mejor y el cambio se queda si sube
+el F1 promedio. Todo en CPU local, estimado muy por debajo de una hora en total.
 
 | # | Corrida | Atributos | Qué responde |
 | --- | --- | --- | --- |
 | A0 | Línea base trivial (clase mayoritaria por tarea) | — | el piso: cuánto da no hacer nada |
-| A1 | Bloque A | 9 | ¿cuánto se saca de la pura forma de la palabra? |
-| A2 | A + B | 11 | ¿cuánto agrega la rareza (`n_tokens`, `log_freq`)? |
-| A3 | A + B + C | 12 | ¿cuánto agregan las listas cerradas? **← a.ii "puro"** |
-| A4 | A + B + C + D | 15 | ¿cuánto agrega el diccionario del train? **← a.ii completo** |
-| A5 | Barrido de hiperparámetros sobre el mejor de A3/A4 | — | ¿cuánto queda por ajuste y cuánto por atributos? |
-| A6a | Ablación: el mejor sin `n_tokens` | −1 | defender la decisión abierta 2 |
-| A6b | Ablación: el mejor + posición en la ventana | +2 | medir el artefacto de los bordes, y documentarlo |
-| A7 | Curva de aprendizaje (10k → 500k) e importancias | — | espejo de la sección 7 de a.i; permutation importance para el póster |
+| A1 | Bloque A | 10 | ¿cuánto se saca de la pura forma de la palabra? |
+| A2 | A + B | 12 | ¿cuánto agregan `n_tokens` y `log_freq`? |
+| A3 | A + B + C | 14 | **← a.ii completo** |
+| A4 | Barrido de hiperparámetros sobre A3 | 14 | ¿cuánto queda por ajuste y cuánto por atributos? |
+| A5 | Ablación: el mejor **sin `n_tokens`** | 13 | el costo de sacarlo, por si el grupo lo rechaza (decisión abierta 1) |
+| A6 | Ablación: el mejor + posición en la ventana | 16 | medir el artefacto de los bordes y documentarlo |
+| A7 | Curva de aprendizaje (10k → 500k) e importancias | — | espejo de la sección 7 de a.i; permutation importance |
 | A8 | **Test, una sola vez**, con el modelo elegido | — | número final del póster |
 
-Cada corrida registra una fila con `metricas.registrar` en `resultados/modelos.csv` (modelo `RF a.ii A4`, etc.) y
-guarda reporte, F1 por clase, confusión y F1 por corpus en `resultados/rf_aii/<corrida>/`, imitando lo que ya hace
+Cada corrida registra una fila con `metricas.registrar` en `resultados/modelos.csv` (`RF a.ii A3`, etc.) y guarda
+reporte, F1 por clase, confusión y F1 por corpus en `resultados/rf_aii/<corrida>/`, imitando lo que hace
 `scripts/rnn.py` con `resultados/rnn/`.
 
 ## 7. Evaluación y análisis
 
-Todo con `scripts/metricas.py`: `f1_tareas`, `f1_por_clase`, `reporte`, `matrices_confusion`, `por_grupo` (por corpus)
-y `registrar`. Para el póster, además:
+Todo con `scripts/metricas.py`: `f1_tareas`, `f1_por_clase`, `reporte`, `matrices_confusion`, `por_grupo` (por
+corpus) y `registrar`. Para el póster, además:
 
-- **Comparación por clase contra a.i**: dónde gana cada uno. Hipótesis: a.ii gana en `cap 2` y `cap 3` (morfología y
-  diccionario) y empata o pierde en `cap 1` y en `fin` (necesitan contexto).
-- **Importancia de atributos** (permutation importance sobre val, no la impureza de sklearn, que infla las de alta
-  cardinalidad) → el gráfico que explica qué atributo sirve para qué tarea.
-- **Análisis de errores cualitativo**: igual que la sección 5 de a.i, cruzando con `val_palabras.parquet` (palabras más
-  frecuentes con falso positivo de `¿`, ejemplos de `cap 2`, etc.).
-- **Respuesta a las preguntas del póster**: "¿qué clase le costó más a qué modelo?" se contesta con la tabla de F1 por
-  clase de los cuatro modelos (a.i, a.ii, RNN, BiRNN), y "¿conviene compartir pesos entre tareas?" tiene acá un dato
-  útil: a.i y a.ii usan **tres modelos separados** por construcción, así que son el término de comparación del
-  multitarea de la RNN.
+- **Comparación por clase contra a.i**: dónde gana cada uno. Hipótesis medible: a.ii gana en `cap 2` y `cap 3` y
+  pierde en `cap 1` y en `fin`.
+- **Importancia de atributos** por permutación sobre val (no la impureza de sklearn, que infla las de alta
+  cardinalidad): el gráfico que explica qué atributo sirve para qué tarea.
+- **Análisis de errores cualitativo**, cruzando con `val_palabras.parquet`, al estilo de la sección 5 de a.i.
+- **Preguntas del póster**: "¿qué clase le costó más a qué modelo?" se contesta con la tabla de F1 por clase de los
+  cuatro modelos; y a.i y a.ii son **tres modelos separados** por construcción, así que son el término de
+  comparación del multitarea de la RNN.
 
 ## 8. Archivos
 
 | Archivo | Qué es |
 | --- | --- |
-| `scripts/atributos.py` | **única fuente de los atributos**: una función por bloque, `atributos(palabras, n_tokens, diccionario)` → DataFrame, las listas cerradas, el armado y la caché del diccionario de train, y `python scripts/atributos.py` corre sus pruebas (al estilo de `etiquetas.py` y `metricas.py`) |
-| `notebooks/modelo-a-ii.ipynb` | entrenamiento, corridas A0–A8, evaluación, confusiones, importancias y análisis de errores |
+| `scripts/atributos.py` | **única fuente de los atributos**: una función por bloque, `atributos(palabras, n_tokens)` → DataFrame, las listas cerradas, y `python scripts/atributos.py` corre sus pruebas (al estilo de `etiquetas.py` y `metricas.py`) |
+| `notebooks/modelo-a-ii.ipynb` | corridas A0–A8, evaluación, confusiones, importancias y análisis de errores |
 | `docs/plan_RF_aii.md` | este plan |
 | `docs/resultados_RF_aii.md` | tabla de corridas y conclusiones, al estilo de `resultados_biRNN.md` |
 | `resultados/rf_aii/<corrida>/` | reporte, F1 por clase, confusión, F1 por corpus |
-| `data/processed/rf/diccionario_train.parquet` | caché del bloque D (no se versiona; `data/` está en `.gitignore`) |
 
-`atributos.py` aparte del notebook no es burocracia: el CSV de predicciones del test de la cátedra se genera con las
-mismas funciones, y ahí hay un pendiente del grupo del que a.ii depende.
+`atributos.py` aparte del notebook no es burocracia: el CSV de predicciones del test de la cátedra se genera con
+las mismas funciones.
 
 ## 9. Lo que falta para el entregable final
 
-Para predecir sobre el CSV de la cátedra, a.ii necesita **reconstruir la palabra a partir de los tokens** (pegar los
-`##`) para poder calcular los atributos. Eso choca con la pregunta abierta del grupo (`docs/notas.md`): hay palabras
-donde un token que no es el primero no empieza con `##` (`mcdonald's` → `m ##c ##dona ##ld ' s`, `40,000`,
-`estado-nación`). O sea: el lector del CSV de test es **compartido** con a.i, la RNN y la BiRNN, y conviene escribirlo
-una sola vez (está en los pendientes de `CLAUDE.md`). a.ii aporta el requisito extra de necesitar el *texto* de la
+Para predecir sobre el CSV de la cátedra, a.ii necesita **reconstruir la palabra a partir de los tokens** (pegar
+los `##`) para poder calcular los atributos. Eso choca con la pregunta abierta del grupo (`docs/notas.md`): hay
+palabras donde un token que no es el primero no empieza con `##` (`mcdonald's` → `m ##c ##dona ##ld ' s`, `40,000`,
+`estado-nación`). El lector del CSV de test es **compartido** con a.i, la RNN y la BiRNN, y conviene escribirlo una
+sola vez (está en los pendientes de `CLAUDE.md`). a.ii aporta el requisito extra de necesitar el *texto* de la
 palabra, no solo sus índices.
 
 ## 10. Decisiones abiertas
 
-1. **¿Entra el bloque D (diccionario del train)?** Recomendado: sí, y se reportan A3 (sin D) y A4 (con D), que es
-   justamente la ablación interesante. Cuesta un entrenamiento más, que son minutos.
-2. **¿Vale `n_tokens`?** La consigna dice "sin utilizar embeddings", y `n_tokens` sale del *tokenizador*, no de la
-   tabla de embeddings; además el test viene tokenizado, así que está disponible en inferencia. Recomendado: sí, con
-   la ablación A6a para poder defenderlo.
-3. **¿Cómo entran `sufijo3` y `prefijo2`?** Recomendado: top-K + ordinal (mantiene 15 atributos). Alternativas:
-   one-hot de los más frecuentes (más limpio para el árbol, cientos de columnas) o reemplazarlos por un puñado de
-   banderas a mano (`termina en -mente`, `-ción`, `-s`, `-ez`, infinitivo) — más legible, algo menos potente.
-4. **¿Agregamos las filas de a.i a `resultados/modelos.csv`?** Hoy la tabla del póster solo tiene RNN y BiRNN.
+1. **`n_tokens` queda en duda.** Se usa (es el mejor atributo para `cap 2`), pero el usuario lo tiene que consultar
+   con sus compañeros: sale del tokenizador, no de la tabla de embeddings, pero es discutible frente a un
+   "sin utilizar embeddings". Por eso está la ablación A5, que mide cuánto cuesta sacarlo.
+2. **`log_freq` también sale de una tabla armada con el train**, aunque a diferencia del bloque D descartado **no
+   mira las etiquetas**: es solo "qué tan común es esta palabra". Si se considera que cae del mismo lado que el
+   diccionario, se saca y quedan 13 atributos.
+3. **¿Agregamos las filas de a.i a `resultados/modelos.csv`?** Hoy la tabla del póster solo tiene RNN y BiRNN.
+
+## 11. Anexo: defecto de datos encontrado el 2026-11-12
+
+El **0,213 %** de las palabras de train (1.066 de 500.000) tiene puntuación interna que no se cortó:
+`bonino.¡salud`, `decía:“regla`, `eisenhower...¡el`, `a.3`, `uno-a-uno.¿qué`. `CLAUDE.md` dice que la v4 corta
+"cualquier racha con puntuación entre letras", pero se escapan los casos que mezclan `¡ ¿ " … :` o un dígito. No
+cambia ningún resultado, pero conviene avisarle al grupo. **a.ii no las limpia**: si el test de la cátedra trae
+artefactos parecidos, conviene que el modelo los haya visto.
