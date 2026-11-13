@@ -1,4 +1,5 @@
 modelo,split,ini,fin,cap,promedio,palabras_train,notebook,notas,fecha
+RF a.ii A2_forma_tokens,test,0.6369,0.3048,0.3842,0.442,500000,notebooks/modelo-a-ii.ipynb,a.ii completo: 10 atributos de forma + n_tokens,2026-11-12 22:08
 RNN B9_capas3,val,0.851,0.769,0.8469,0.8223,24956995,scripts/rnn.py,biRNN B9_capas3,2026-11-11 13:40
 RNN B9_capas3_30ep_cont,val,0.8494,0.7658,0.8495,0.8216,24956995,scripts/rnn.py,biRNN B9 30 épocas: sigue desde la época 10 de B9_capas3_30ep,2026-11-11 14:16
 RNN B8a_wd3e-2,val,0.8451,0.7589,0.8494,0.8178,24956995,scripts/rnn.py,biRNN B8a_wd3e-2,2026-11-11 12:48
@@ -33,3 +34,5 @@ RNN c0_lr3e-3,val,0.7231,0.4896,0.6138,0.6089,24956995,scripts/rnn.py,corrida 0:
 RNN c0_lr1e-2,val,0.7201,0.4778,0.6134,0.6038,24956995,scripts/rnn.py,corrida 0: búsqueda de lr (3 épocas),2026-11-10 18:23
 RNN c0_lr1e-3,val,0.7193,0.4638,0.5799,0.5877,24956995,scripts/rnn.py,corrida 0: búsqueda de lr (3 épocas),2026-11-10 17:59
 RNN c0_lr3e-4,val,0.6993,0.4009,0.5426,0.5476,24956995,scripts/rnn.py,corrida 0: búsqueda de lr (3 épocas),2026-11-10 17:58
+RF a.ii A2_forma_tokens,val,0.6288,0.3052,0.3959,0.4433,500000,notebooks/modelo-a-ii.ipynb,a.ii completo: 10 atributos de forma + n_tokens,2026-11-12 22:07
+RF a.ii A1_forma,val,0.623,0.2899,0.3608,0.4246,500000,notebooks/modelo-a-ii.ipynb,a.ii con los 10 atributos de forma de la palabra,2026-11-12 22:06

@@ -1,0 +1,29 @@
+{
+  "corrida": "A1_forma",
+  "atributos": [
+    "largo",
+    "prop_vocales",
+    "n_acentos",
+    "pos_tilde",
+    "racha_consonantes",
+    "prop_letras_distintas",
+    "doble_consonante_extranjera",
+    "termina_en_mente",
+    "termina_en_cion",
+    "termina_en_ez"
+  ],
+  "parametros": {
+    "n_estimators": 100,
+    "max_depth": 20,
+    "min_samples_split": 5,
+    "random_state": 2026
+  },
+  "palabras_train": 500000,
+  "notas": "a.ii con los 10 atributos de forma de la palabra",
+  "f1": {
+    "ini": 0.6230356995536704,
+    "fin": 0.28992154897746725,
+    "cap": 0.3607690464150666,
+    "promedio": 0.42457543164873474
+  }
+}
