@@ -13,8 +13,14 @@ Salida:
     data/modelos/{nombre}/{mejor,ultimo}.pt          checkpoints (no van al repo)
     resultados/rnn/{nombre}/config.json              hiperparámetros
     resultados/rnn/{nombre}/historial.csv            una fila por época: pérdidas y F1 de train, muestra de train y val
-    resultados/rnn/{nombre}/{f1_por_clase,por_corpus}.csv, confusion.json, reporte.txt   del mejor modelo (val)
-    resultados/modelos.csv                           una fila por modelo (metricas.registrar)
+                                                     (val_f1_*: conjunto común; valcompleto_f1_*: todo val)
+    resultados/rnn/{nombre}/{f1_por_clase,por_corpus}.csv, confusion.json, reporte.txt   del mejor modelo, en el
+                                                     conjunto común; *_completo.* lo mismo en todo val
+    resultados/modelos.csv                           dos filas por modelo: split "val" (conjunto común) y
+                                                     "val_completo" (metricas.registrar)
+
+El mejor modelo se elige con el F1 del conjunto común (como en todas las corridas anteriores); el de todo val se
+registra al lado, con menos ruido (~10 M palabras contra ~200 mil).
 
 Los datos se cargan enteros en la GPU como arreglos planos (un token por posición) y cada batch se arma con índices,
 sin DataLoader. Las pérdidas que se registran son la entropía cruzada sin pesos de clase (comparables entre corridas);
@@ -213,7 +219,10 @@ def evaluar(modelo, split, k, idx=None, tam=1024):
 
 def indices_muestra_rf(split):
     """Posición (en el orden de palabras de `evaluar` sobre todo el split) de cada palabra del conjunto común."""
-    meta = pd.read_parquet(M.RF_DIR / "val_palabras.parquet")
+    archivo = M.RF_DIR / "val_palabras.parquet"
+    if not archivo.exists():
+        sys.exit(f"falta {archivo} (el conjunto común de evaluación): generarlo con `uv run python scripts/armar_rf.py`")
+    meta = pd.read_parquet(archivo)
     pos = {v: i for i, v in enumerate(split.ids_ventana)}
     ventana = np.array([pos[i] for i in meta["id"]])
     return split.off_palabras[ventana] + meta["palabra_idx"].to_numpy(), meta
@@ -259,6 +268,7 @@ def main():
     val = Split("val", disp)
     muestra_train = train.submuestra(FRACCION_MUESTRA_TRAIN, SEMILLA_MUESTRA)
     pos_rf, meta_rf = indices_muestra_rf(val)
+    corpus_val = np.repeat(val.corpus, np.diff(val.off_palabras))   # corpus de cada palabra de val, en orden
     print(f"datos en {time.time() - t0:.0f} s · train {train.n:,} ventanas ({train.n_tokens:,} tokens) · "
           f"val {val.n:,} · muestra de train {len(muestra_train):,} ventanas · {disp}", flush=True)
 
@@ -321,6 +331,8 @@ def main():
         assert (v_rf == meta_rf[TAREAS].to_numpy()).all(), "el conjunto común no coincide con las etiquetas de val"
         f1 = M.f1_tareas(v_rf, p_rf)
         fila.update({f"val_f1_{t}": f for t, f in f1.items()})
+        f1_completo = M.f1_tareas(v, p)
+        fila.update({f"valcompleto_f1_{t}": f for t, f in f1_completo.items()})
         fila["segundos"] = round(time.time() - t_ep, 1)
 
         actual = f1[criterio]
@@ -330,14 +342,15 @@ def main():
         torch.save(estado, dir_mod / "ultimo.pt")
         if actual > mejor:
             mejor, sin_mejora, mejor_pred = actual, 0, p_rf
+            mejor_pred_completo, v_completo = p.astype(np.int8), v.astype(np.int8)
             torch.save(estado, dir_mod / "mejor.pt")
         else:
             sin_mejora += 1
         historial.append(fila)
         pd.DataFrame(historial).to_csv(dir_res / "historial.csv", index=False, float_format="%.5f")
         print(f"época {epoca}: val F1 ini {f1['ini']:.4f} · fin {f1['fin']:.4f} · cap {f1['cap']:.4f} · "
-              f"promedio {f1['promedio']:.4f} · pérdida train {fila['train_perdida']:.4f} / val {pv['total']:.4f} · "
-              f"{fila['segundos']:.0f} s", flush=True)
+              f"promedio {f1['promedio']:.4f} (todo val {f1_completo['promedio']:.4f}) · "
+              f"pérdida train {fila['train_perdida']:.4f} / val {pv['total']:.4f} · {fila['segundos']:.0f} s", flush=True)
         if plateau:
             plateau.step(actual)
         if args.paciencia and sin_mejora >= args.paciencia:
@@ -353,6 +366,18 @@ def main():
     conf = {t: m.round(4).tolist() for t, m in M.matrices_confusion(v_rf, mejor_pred).items()}
     (dir_res / "confusion.json").write_text(json.dumps(conf))
     M.registrar(f"RNN {args.nombre}", f1, palabras_train=train.n_palabras, notebook="scripts/rnn.py", notas=args.notas)
+
+    # lo mismo en todo val
+    f1_completo = M.f1_tareas(v_completo, mejor_pred_completo)
+    M.f1_por_clase(v_completo, mejor_pred_completo).to_csv(dir_res / "f1_por_clase_completo.csv", float_format="%.4f")
+    M.por_grupo(v_completo, mejor_pred_completo, corpus_val).to_csv(dir_res / "por_corpus_completo.csv",
+                                                                     float_format="%.4f")
+    (dir_res / "reporte_completo.txt").write_text(M.reporte(v_completo, mejor_pred_completo))
+    conf = {t: m.round(4).tolist() for t, m in M.matrices_confusion(v_completo, mejor_pred_completo).items()}
+    (dir_res / "confusion_completo.json").write_text(json.dumps(conf))
+    M.registrar(f"RNN {args.nombre}", f1_completo, split="val_completo", palabras_train=train.n_palabras,
+                notebook="scripts/rnn.py", notas=args.notas)
+    print(f"mejor en todo val: F1 promedio {f1_completo['promedio']:.4f}", flush=True)
     print(f"mejor: F1 {criterio} {mejor:.4f} · total {(time.time() - t0) / 60:.1f} min", flush=True)
 
 
