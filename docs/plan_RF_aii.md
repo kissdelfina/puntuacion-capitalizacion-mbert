@@ -134,17 +134,16 @@ Tres `RandomForestClassifier` independientes, uno por tarea (`ini`, `fin`, `cap`
 la comparación mide los atributos y nada más. Predicción = `argmax`, sin corregir priors (convención de
 `metricas.py`).
 
-Punto de partida, el de a.i: `n_estimators=100`, `max_depth=20`, `min_samples_split=5`, `random_state=2026`,
-`n_jobs=-1`. Con 11 atributos en vez de 768 el entrenamiento pasa de ~100 s por tarea a segundos, así que hay
-margen para barrer:
+**Sin búsqueda de hiperparámetros** (decidido el 2026-11-12). Se usa exactamente la configuración del notebook de
+a.i: `n_estimators=100`, `max_depth=20`, `min_samples_split=5`, `random_state=2026`, `n_jobs=-1`.
 
-| Hiperparámetro | Valores | Por qué |
-| --- | --- | --- |
-| `n_estimators` | 100 → 300 | con pocos atributos es barato |
-| `max_depth` | 20, 30, `None` | pocos atributos numéricos necesitan profundidad para combinarse |
-| `min_samples_leaf` | 1, 5, 20 | control de sobreajuste |
-| `max_features` | `sqrt` (≈3), 0,5, `None` | con 11 atributos, `sqrt` puede ser demasiado poco |
-| `class_weight` | `None`, `balanced_subsample` | el train ya viene balanceado, así que `None` es la base |
+El motivo: a.i **no barrió nada**: entrena sus 21 Random Forest (3 tareas + 18 de la curva de aprendizaje) con una
+única configuración elegida a ojo. Si a.ii barriera, parte de la diferencia entre los dos modelos pasaría a ser
+"uno está ajustado y el otro no" en vez de "embeddings contra atributos a mano", que es lo que el TP quiere medir.
+
+**Pendiente de respuesta**: el usuario lo va a definir con el grupo, y la decisión es barrer en los dos modelos o
+en ninguno. Dato para esa charla: con 11 atributos cada modelo de a.ii tarda ~10 s y cada uno de a.i ~100 s, así
+que un barrido equivalente en a.i son horas.
 
 ## 6. Corridas planificadas
 
@@ -156,10 +155,11 @@ el F1 promedio. Todo en CPU local, estimado muy por debajo de una hora en total.
 | A0 | Línea base trivial (clase mayoritaria por tarea) | — | el piso: cuánto da no hacer nada |
 | A1 | Solo forma de la palabra | 10 | ¿cuánto se saca de la pura forma? Es además el a.ii "sin tocar nada de BERT" |
 | A2 | A1 + `n_tokens` | 11 | **← a.ii completo**; la diferencia con A1 es exactamente el costo de sacar `n_tokens` si el grupo lo rechaza |
-| A3 | Barrido de hiperparámetros sobre A2 | 11 | ¿cuánto queda por ajuste y cuánto por atributos? |
-| A4 | Ablación: el mejor + posición en la ventana | 13 | medir el artefacto de los bordes y documentarlo |
-| A5 | Curva de aprendizaje (10k → 500k) e importancias | — | espejo de la sección 7 de a.i; permutation importance |
-| A6 | **Test, una sola vez**, con el modelo elegido | — | número final del póster |
+| A3 | Ablación: A2 + posición en la ventana | 13 | medir el artefacto de los bordes y documentarlo |
+| A4 | Curva de aprendizaje (10k → 500k) e importancias | — | espejo de la sección 7 de a.i; permutation importance |
+| A5 | **Test, una sola vez**, con el modelo elegido | — | número final del póster |
+
+No hay corrida de barrido de hiperparámetros: ver "Modelo" más arriba.
 
 Cada corrida registra una fila con `metricas.registrar` en `resultados/modelos.csv` (`RF a.ii A2`, etc.) y guarda
 reporte, F1 por clase, confusión y F1 por corpus en `resultados/rf_aii/<corrida>/`, imitando lo que hace
@@ -204,10 +204,12 @@ palabra, no solo sus índices.
 
 ## 10. Decisiones abiertas
 
-1. **`n_tokens` queda en duda.** Se usa (es el mejor atributo para `cap 2`), pero el usuario lo tiene que consultar
+1. **¿Se barren hiperparámetros?** Hoy no, para que la comparación con a.i sea pareja. El usuario lo define con
+   el grupo: en los dos modelos o en ninguno.
+2. **`n_tokens` queda en duda.** Se usa (es el mejor atributo para `cap 2`), pero el usuario lo tiene que consultar
    con sus compañeros: sale del tokenizador, no de la tabla de embeddings, pero es discutible frente a un
    "sin utilizar embeddings". La diferencia entre las corridas A1 y A2 mide exactamente cuánto cuesta sacarlo.
-2. **¿Agregamos las filas de a.i a `resultados/modelos.csv`?** Hoy la tabla del póster solo tiene RNN y BiRNN.
+3. **¿Agregamos las filas de a.i a `resultados/modelos.csv`?** Hoy la tabla del póster solo tiene RNN y BiRNN.
 
 ## 11. Anexo: defecto de datos encontrado el 2026-11-12
 
