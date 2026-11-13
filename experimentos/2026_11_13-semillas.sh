@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Segunda semilla (2027) para 1 y 3 capas, que faltaron en experimentos/2026_11_13-capas.sh (ahí solo la tienen las de
 # 2 capas). Con esto cada profundidad tiene dos semillas: la diferencia entre semillas de la misma configuración es la
-# vara para decidir si 2 o 3 capas mejoran de verdad. Todo igual a las corridas que repite.
+# vara para decidir si 2 o 3 capas mejoran de verdad. Todo igual a las corridas que repite, salvo que las de 3 capas
+# van sin dropout.
 #
 #   bash experimentos/2026_11_13-semillas.sh            # las 4 corridas
 #   bash experimentos/2026_11_13-semillas.sh --prueba   # 1 % de train y 1 época, para probar el script
@@ -9,8 +10,8 @@
 # Corridas:
 #   birnn_basica_s2   birnn_basica con otra semilla (BiLSTM, 1 capa, sin dropout)
 #   rnn_basica_s2     rnn_basica con otra semilla (LSTM, 1 capa, sin dropout)
-#   birnn_3capas_s2   birnn_3capas con otra semilla (dropout 0,2 entre capas)
-#   rnn_3capas_s2     rnn_3capas con otra semilla
+#   birnn_3capas_d0_s2  BiLSTM de 3 capas sin dropout, otra semilla (birnn_3capas tenía dropout 0,2)
+#   rnn_3capas_d0_s2    LSTM de 3 capas sin dropout, otra semilla (rnn_3capas tenía dropout 0,2)
 #
 # Avisa por ntfy al terminar cada corrida y al final. Retoma: una corrida que ya terminó no se repite.
 # Resumen en resultados/rnn/semillas.csv, con estas 4 y las 8 que ya estaban (básicas y tanda de capas).
@@ -30,8 +31,8 @@ COMUNES=(--paciencia 0 --sin-plateau)
 CORRIDAS=(
   "birnn_basica_s2|--bidireccional --dropout 0 --semilla 2027"
   "rnn_basica_s2|--dropout 0 --semilla 2027"
-  "birnn_3capas_s2|--bidireccional --capas 3 --dropout 0.2 --semilla 2027"
-  "rnn_3capas_s2|--capas 3 --dropout 0.2 --semilla 2027"
+  "birnn_3capas_d0_s2|--bidireccional --capas 3 --dropout 0 --semilla 2027"
+  "rnn_3capas_d0_s2|--capas 3 --dropout 0 --semilla 2027"
 )
 COMPARAR=(rnn_basica birnn_basica rnn_2capas birnn_2capas rnn_2capas_s2 birnn_2capas_s2 rnn_3capas birnn_3capas)
 
