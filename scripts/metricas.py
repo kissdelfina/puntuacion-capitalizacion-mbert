@@ -4,7 +4,9 @@ Convenciones (las mismas para todos los notebooks):
 
 - **Nivel palabra.** Todo se evalúa por palabra, como la consigna. Un modelo que predice por token (RNN) pasa a
   palabras con `palabras_desde_tokens`: `ini` y `cap` del **primer** token de la palabra, `fin` del **último** (que
-  es donde están las etiquetas en los datos y en el CSV de la cátedra).
+  es donde están las etiquetas en los datos y en el CSV de la cátedra). Las **predicciones** de la RNN no usan esa
+  regla para `cap`: salen del último token (unidireccional) o del promedio de todos (bidireccional); ver
+  `rnn.regla_cap`.
 - **F1 macro por tarea con las clases fijas**: `ini` sobre 2 clases, `fin` sobre 4, `cap` sobre 4. Si una clase no
   aparece ni en la verdad ni en la predicción (pasa en subconjuntos chicos, p. ej. un corpus sin `¿`), queda afuera
   del promedio en vez de contar como F1 = 0 (`zero_division=nan`). Sobre val o test completos da lo mismo que

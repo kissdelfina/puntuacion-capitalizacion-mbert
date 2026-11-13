@@ -11,9 +11,11 @@ Entrada: data/processed/tokens/{train,val}.parquet, data/processed/mbert_word_em
 evaluación (data/processed/rf/val_palabras.parquet, lo genera scripts/armar_rf.py).
 Salida:
     data/modelos/{nombre}/{mejor,ultimo}.pt          checkpoints (no van al repo)
+    data/modelos/{nombre}/epoca_NN.pt                pesos de cada época, para reevaluar (--sin-epocas: no)
     resultados/rnn/{nombre}/config.json              hiperparámetros
     resultados/rnn/{nombre}/historial.csv            una fila por época: pérdidas y F1 de train, muestra de train y val
-                                                     (val_f1_*: conjunto común; valcompleto_f1_*: todo val)
+                                                     (val_f1_*: conjunto común; valcompleto_f1_*: todo val;
+                                                     *_cap_primero y *_promedio_primero: con la regla anterior)
     resultados/rnn/{nombre}/{f1_por_clase,por_corpus}.csv, confusion.json, reporte.txt   del mejor modelo, en el
                                                      conjunto común; *_completo.* lo mismo en todo val
     resultados/modelos.csv                           dos filas por modelo: split "val" (conjunto común) y
@@ -21,6 +23,11 @@ Salida:
 
 El mejor modelo se elige con el F1 del conjunto común (como en todas las corridas anteriores); el de todo val se
 registra al lado, con menos ruido (~10 M palabras contra ~200 mil).
+
+De token a palabra: `¿` del primer token y el signo final del último (las cabezas se entrenan solo ahí); la
+capitalización, que se entrena en todos los tokens, del último en la unidireccional y del promedio de todos en la
+bidireccional (`regla_cap`). Hasta el 13/11 salía del primer token: en la unidireccional eso le costaba ~0,17 de F1
+de capitalización en todo val, porque el primer token todavía no leyó el resto de la palabra.
 
 Los datos se cargan enteros en la GPU como arreglos planos (un token por posición) y cada batch se arma con índices,
 sin DataLoader. Las pérdidas que se registran son la entropía cruzada sin pesos de clase (comparables entre corridas);
@@ -188,13 +195,23 @@ def pesos_de_clase(split, alfa):
 
 # ---------------------------------------------------------------- evaluación
 
+def regla_cap(bidireccional):
+    """De qué tokens sale la capitalización de una palabra (la única tarea que se entrena en todos sus tokens):
+    en la unidireccional, del **último** (el único que ya leyó la palabra entera); en la bidireccional, del
+    **promedio** de las probabilidades de todos (cualquiera ya la vio entera, y promediar saca el ruido). `¿` sale
+    siempre del primer token y el signo final del último: ahí se entrenan esas cabezas."""
+    return "promedio" if bidireccional else "ultimo"
+
+
 @torch.no_grad()
 def evaluar(modelo, split, k, idx=None, tam=1024):
-    """Pérdida (CE sin pesos) por tarea y predicciones por palabra (ini/cap del primer token, fin del último) de las
-    ventanas `idx` (todas si es None). Devuelve (perdidas, pred, verdad, ventana_de_cada_palabra, palabra_idx)."""
+    """Pérdida (CE sin pesos) por tarea y predicciones por palabra de las ventanas `idx` (todas si es None): `ini` del
+    primer token, `fin` del último y `cap` según `regla_cap`. Devuelve (perdidas, pred, verdad, cap_primero), con
+    `cap_primero` la capitalización con la regla anterior (del primer token), para comparar."""
     modelo.eval()
     disp = split.ids.device
     pred = {t: torch.zeros(split.n_tokens, dtype=torch.int64, device=disp) for t in TAREAS}
+    prob_cap = torch.zeros(split.n_tokens, len(M.CLASES["cap"]), device=disp)
     usado = torch.zeros(split.n_tokens, dtype=torch.bool, device=disp)
     suma = {t: 0.0 for t in TAREAS}
     cuenta = {t: 0 for t in TAREAS}
@@ -207,14 +224,23 @@ def evaluar(modelo, split, k, idx=None, tam=1024):
             suma[t] += F.cross_entropy(z[t][m[t]], y[t][m[t]], reduction="sum").item()
             cuenta[t] += int(m[t].sum())
             pred[t][g[valido]] = z[t].argmax(-1)[valido]
+        prob_cap[g[valido]] = torch.softmax(z["cap"].float(), -1)[valido]
         usado[g[valido]] = True
     perdidas = {t: suma[t] / max(cuenta[t], 1) for t in TAREAS}
     perdidas["total"] = sum(perdidas[t] for t in TAREAS)
-    sel = {"ini": split.primero & usado, "fin": split.ultimo & usado, "cap": split.primero & usado}
-    p = np.stack([pred[t][sel[t]].cpu().numpy() for t in TAREAS], 1)
-    v = np.stack([split.y[t][sel[t]].cpu().numpy() for t in TAREAS], 1)
+    primeros, ultimos = split.primero & usado, split.ultimo & usado
+    if regla_cap(modelo.bidireccional) == "promedio":
+        palabra = torch.cumsum(split.primero.long(), 0) - 1            # palabra (global) de cada token
+        por_palabra = torch.zeros(int(palabra[-1]) + 1, prob_cap.shape[1], device=disp).index_add_(0, palabra, prob_cap)
+        cap = por_palabra[palabra[primeros]].argmax(-1)                 # la suma tiene el mismo argmax que el promedio
+    else:
+        cap = pred["cap"][ultimos]
+    p = np.stack([pred["ini"][primeros].cpu().numpy(), pred["fin"][ultimos].cpu().numpy(), cap.cpu().numpy()], 1)
+    v = np.stack([split.y["ini"][primeros].cpu().numpy(), split.y["fin"][ultimos].cpu().numpy(),
+                  split.y["cap"][primeros].cpu().numpy()], 1)
+    cap_primero = pred["cap"][primeros].cpu().numpy()
     modelo.train()
-    return perdidas, p, v
+    return perdidas, p, v, cap_primero
 
 
 def indices_muestra_rf(split):
@@ -253,7 +279,9 @@ def main():
     ap.add_argument("--desde", help="nombre de otra corrida: sigue desde su último checkpoint")
     ap.add_argument("--semilla", type=int, default=2026)
     ap.add_argument("--notas", default="")
+    ap.add_argument("--sin-epocas", action="store_true", help="no guarda los pesos de cada época (epoca_NN.pt)")
     args = ap.parse_args()
+    args.regla_cap = regla_cap(args.bidireccional)   # queda en config.json
 
     torch.manual_seed(args.semilla)
     rng = np.random.default_rng(args.semilla)
@@ -321,10 +349,10 @@ def main():
         fila = {"epoca": epoca, "lr": opt.param_groups[0]["lr"], "segundos_train": round(t_train, 1)}
         fila["train_perdida"] = sum(suma[t] / max(cuenta[t], 1) for t in TAREAS)
         fila.update({f"train_perdida_{t}": suma[t] / max(cuenta[t], 1) for t in TAREAS})
-        pm, p, v = evaluar(modelo, train, args.k, muestra_train)
+        pm, p, v, _ = evaluar(modelo, train, args.k, muestra_train)
         fila["trainm_perdida"] = pm["total"]
         fila.update({f"trainm_f1_{t}": f for t, f in M.f1_tareas(v, p).items()})
-        pv, p, v = evaluar(modelo, val, args.k)
+        pv, p, v, cap_primero = evaluar(modelo, val, args.k)
         fila["val_perdida"] = pv["total"]
         fila.update({f"val_perdida_{t}": pv[t] for t in TAREAS})
         p_rf, v_rf = p[pos_rf], v[pos_rf]
@@ -333,6 +361,10 @@ def main():
         fila.update({f"val_f1_{t}": f for t, f in f1.items()})
         f1_completo = M.f1_tareas(v, p)
         fila.update({f"valcompleto_f1_{t}": f for t, f in f1_completo.items()})
+        for col, pos in (("val", pos_rf), ("valcompleto", slice(None))):   # la regla anterior (cap del primer token)
+            f1_ant = M.f1_tarea(v[pos, 2], cap_primero[pos], "cap")
+            fila[f"{col}_f1_cap_primero"] = f1_ant
+            fila[f"{col}_f1_promedio_primero"] = (fila[f"{col}_f1_ini"] + fila[f"{col}_f1_fin"] + f1_ant) / 3
         fila["segundos"] = round(time.time() - t_ep, 1)
 
         actual = f1[criterio]
@@ -340,6 +372,8 @@ def main():
         pesos_modelo = {n: p for n, p in modelo.state_dict().items() if n != "emb.weight"}   # la tabla no se guarda
         estado = {"modelo": pesos_modelo, "opt": opt.state_dict(), "epoca": epoca, "config": vars(args)}
         torch.save(estado, dir_mod / "ultimo.pt")
+        if not args.sin_epocas:   # solo los pesos (sin el optimizador): para poder reevaluar cualquier época
+            torch.save({"modelo": pesos_modelo, "epoca": epoca, "config": vars(args)}, dir_mod / f"epoca_{epoca:02d}.pt")
         if actual > mejor:
             mejor, sin_mejora, mejor_pred = actual, 0, p_rf
             mejor_pred_completo, v_completo = p.astype(np.int8), v.astype(np.int8)
@@ -348,7 +382,8 @@ def main():
             sin_mejora += 1
         historial.append(fila)
         pd.DataFrame(historial).to_csv(dir_res / "historial.csv", index=False, float_format="%.5f")
-        print(f"época {epoca}: val F1 ini {f1['ini']:.4f} · fin {f1['fin']:.4f} · cap {f1['cap']:.4f} · "
+        print(f"época {epoca}: val F1 ini {f1['ini']:.4f} · fin {f1['fin']:.4f} · cap {f1['cap']:.4f} "
+              f"(primer token {fila['val_f1_cap_primero']:.4f}) · "
               f"promedio {f1['promedio']:.4f} (todo val {f1_completo['promedio']:.4f}) · "
               f"pérdida train {fila['train_perdida']:.4f} / val {pv['total']:.4f} · {fila['segundos']:.0f} s", flush=True)
         if plateau:
