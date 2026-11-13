@@ -15,7 +15,8 @@ Salida:
     resultados/rnn/{nombre}/config.json              hiperparámetros
     resultados/rnn/{nombre}/historial.csv            una fila por época: pérdidas y F1 de train, muestra de train y val
                                                      (val_f1_*: conjunto común; valcompleto_f1_*: todo val;
-                                                     *_cap_primero y *_promedio_primero: con la regla anterior)
+                                                     *_cap_{primero,ultimo,promedio} y *_promedio_{...}: cap con
+                                                     cada una de las tres reglas, para comparar)
     resultados/rnn/{nombre}/{f1_por_clase,por_corpus}.csv, confusion.json, reporte.txt   del mejor modelo, en el
                                                      conjunto común; *_completo.* lo mismo en todo val
     resultados/modelos.csv                           dos filas por modelo: split "val" (conjunto común) y
@@ -206,8 +207,8 @@ def regla_cap(bidireccional):
 @torch.no_grad()
 def evaluar(modelo, split, k, idx=None, tam=1024):
     """Pérdida (CE sin pesos) por tarea y predicciones por palabra de las ventanas `idx` (todas si es None): `ini` del
-    primer token, `fin` del último y `cap` según `regla_cap`. Devuelve (perdidas, pred, verdad, cap_primero), con
-    `cap_primero` la capitalización con la regla anterior (del primer token), para comparar."""
+    primer token, `fin` del último y `cap` según `regla_cap`. Devuelve (perdidas, pred, verdad, caps), con
+    `caps` = {regla: cap de cada palabra} con las tres reglas (`primero`, `ultimo`, `promedio`), para comparar."""
     modelo.eval()
     disp = split.ids.device
     pred = {t: torch.zeros(split.n_tokens, dtype=torch.int64, device=disp) for t in TAREAS}
@@ -229,18 +230,16 @@ def evaluar(modelo, split, k, idx=None, tam=1024):
     perdidas = {t: suma[t] / max(cuenta[t], 1) for t in TAREAS}
     perdidas["total"] = sum(perdidas[t] for t in TAREAS)
     primeros, ultimos = split.primero & usado, split.ultimo & usado
-    if regla_cap(modelo.bidireccional) == "promedio":
-        palabra = torch.cumsum(split.primero.long(), 0) - 1            # palabra (global) de cada token
-        por_palabra = torch.zeros(int(palabra[-1]) + 1, prob_cap.shape[1], device=disp).index_add_(0, palabra, prob_cap)
-        cap = por_palabra[palabra[primeros]].argmax(-1)                 # la suma tiene el mismo argmax que el promedio
-    else:
-        cap = pred["cap"][ultimos]
-    p = np.stack([pred["ini"][primeros].cpu().numpy(), pred["fin"][ultimos].cpu().numpy(), cap.cpu().numpy()], 1)
+    palabra = torch.cumsum(split.primero.long(), 0) - 1                # palabra (global) de cada token
+    por_palabra = torch.zeros(int(palabra[-1]) + 1, prob_cap.shape[1], device=disp).index_add_(0, palabra, prob_cap)
+    caps = {"primero": pred["cap"][primeros].cpu().numpy(), "ultimo": pred["cap"][ultimos].cpu().numpy(),
+            "promedio": por_palabra[palabra[primeros]].argmax(-1).cpu().numpy()}   # suma y promedio: mismo argmax
+    p = np.stack([pred["ini"][primeros].cpu().numpy(), pred["fin"][ultimos].cpu().numpy(),
+                  caps[regla_cap(modelo.bidireccional)]], 1)
     v = np.stack([split.y["ini"][primeros].cpu().numpy(), split.y["fin"][ultimos].cpu().numpy(),
                   split.y["cap"][primeros].cpu().numpy()], 1)
-    cap_primero = pred["cap"][primeros].cpu().numpy()
     modelo.train()
-    return perdidas, p, v, cap_primero
+    return perdidas, p, v, caps
 
 
 def indices_muestra_rf(split):
@@ -352,7 +351,7 @@ def main():
         pm, p, v, _ = evaluar(modelo, train, args.k, muestra_train)
         fila["trainm_perdida"] = pm["total"]
         fila.update({f"trainm_f1_{t}": f for t, f in M.f1_tareas(v, p).items()})
-        pv, p, v, cap_primero = evaluar(modelo, val, args.k)
+        pv, p, v, caps = evaluar(modelo, val, args.k)
         fila["val_perdida"] = pv["total"]
         fila.update({f"val_perdida_{t}": pv[t] for t in TAREAS})
         p_rf, v_rf = p[pos_rf], v[pos_rf]
@@ -361,10 +360,11 @@ def main():
         fila.update({f"val_f1_{t}": f for t, f in f1.items()})
         f1_completo = M.f1_tareas(v, p)
         fila.update({f"valcompleto_f1_{t}": f for t, f in f1_completo.items()})
-        for col, pos in (("val", pos_rf), ("valcompleto", slice(None))):   # la regla anterior (cap del primer token)
-            f1_ant = M.f1_tarea(v[pos, 2], cap_primero[pos], "cap")
-            fila[f"{col}_f1_cap_primero"] = f1_ant
-            fila[f"{col}_f1_promedio_primero"] = (fila[f"{col}_f1_ini"] + fila[f"{col}_f1_fin"] + f1_ant) / 3
+        for col, pos in (("val", pos_rf), ("valcompleto", slice(None))):   # las tres reglas de cap, para comparar
+            for regla, c in caps.items():
+                f1_r = M.f1_tarea(v[pos, 2], c[pos], "cap")
+                fila[f"{col}_f1_cap_{regla}"] = f1_r
+                fila[f"{col}_f1_promedio_{regla}"] = (fila[f"{col}_f1_ini"] + fila[f"{col}_f1_fin"] + f1_r) / 3
         fila["segundos"] = round(time.time() - t_ep, 1)
 
         actual = f1[criterio]
@@ -383,7 +383,8 @@ def main():
         historial.append(fila)
         pd.DataFrame(historial).to_csv(dir_res / "historial.csv", index=False, float_format="%.5f")
         print(f"época {epoca}: val F1 ini {f1['ini']:.4f} · fin {f1['fin']:.4f} · cap {f1['cap']:.4f} "
-              f"(primer token {fila['val_f1_cap_primero']:.4f}) · "
+              f"(primer token {fila['val_f1_cap_primero']:.4f}, último {fila['val_f1_cap_ultimo']:.4f}, "
+              f"promedio {fila['val_f1_cap_promedio']:.4f}) · "
               f"promedio {f1['promedio']:.4f} (todo val {f1_completo['promedio']:.4f}) · "
               f"pérdida train {fila['train_perdida']:.4f} / val {pv['total']:.4f} · {fila['segundos']:.0f} s", flush=True)
         if plateau:

@@ -3,16 +3,15 @@
 # último token en la unidireccional, del promedio de los tokens en la bidireccional; antes salía del primero). Hace
 # falta reentrenar porque la regla cambia el F1 de cada época y con él qué época queda como mejor.pt. Mismos nombres y
 # misma configuración que antes (LSTM, h 256, lr 1e-3, batch 256, 15 épocas, sin early stopping ni plateau, semilla
-# 2026 salvo las _s2): pisa los resultados viejos, que quedan en el historial de git. El historial nuevo trae también
-# el F1 con la regla anterior (*_cap_primero), y se guardan los pesos de cada época (data/modelos/*/epoca_NN.pt).
+# 2026): pisa los resultados viejos, que quedan en el historial de git. El historial nuevo trae también
+# el F1 de cap con las tres reglas (primer token, último y promedio: *_cap_{primero,ultimo,promedio}), y se guardan los pesos de cada época (data/modelos/*/epoca_NN.pt).
 #
-#   bash experimentos/2026_11_13-capas_regla_cap.sh            # las 12 corridas (~2,5 h en la 3090)
+#   bash experimentos/2026_11_13-capas_regla_cap.sh            # las 10 corridas (~2 h en la 3090)
 #   bash experimentos/2026_11_13-capas_regla_cap.sh --prueba   # 1 % de train y 1 época, para probar el script
 #
 # Corridas, en orden:
 #   sin dropout      rnn_basica, birnn_basica, rnn_2capas_d0, birnn_2capas_d0, rnn_3capas_d0, birnn_3capas_d0
 #   dropout 0,2      rnn_2capas, birnn_2capas, rnn_3capas, birnn_3capas
-#   otra semilla     rnn_2capas_s2, birnn_2capas_s2 (dropout 0,2, semilla 2027)
 #
 # Avisa por ntfy al terminar cada corrida y al final. Retoma: saltea las que ya terminaron con la regla nueva.
 # Resumen en resultados/rnn/capas_regla_cap.csv.
@@ -40,8 +39,6 @@ CORRIDAS=(
   "birnn_2capas|--bidireccional --capas 2 --dropout 0.2"
   "rnn_3capas|--capas 3 --dropout 0.2"
   "birnn_3capas|--bidireccional --capas 3 --dropout 0.2"
-  "rnn_2capas_s2|--capas 2 --dropout 0.2 --semilla 2027"
-  "birnn_2capas_s2|--bidireccional --capas 2 --dropout 0.2 --semilla 2027"
 )
 COMPARAR=()   # para el resumen
 
@@ -83,8 +80,9 @@ for n in nombres:
     fila.update({f"comun_{t}": round(m[f"val_f1_{t}"], 4) for t in ["ini", "fin", "cap", "promedio"]})
     if "valcompleto_f1_promedio" in h:
         fila.update({f"completo_{t}": round(m[f"valcompleto_f1_{t}"], 4) for t in ["ini", "fin", "cap", "promedio"]})
-    if "valcompleto_f1_cap_primero" in h:   # la misma época con la regla anterior (cap del primer token)
-        fila.update({f"completo_{t}_primero": round(m[f"valcompleto_f1_{t}_primero"], 4) for t in ["cap", "promedio"]})
+    for r in ["primero", "ultimo", "promedio"]:   # la misma época con cada regla de cap
+        if f"valcompleto_f1_cap_{r}" in h:
+            fila[f"completo_cap_{r}"] = round(m[f"valcompleto_f1_cap_{r}"], 4)
     fila["min_por_epoca"] = round(h["segundos"].mean() / 60, 1)
     filas.append(fila)
 t = pd.DataFrame(filas)
@@ -110,7 +108,7 @@ for i in "${!CORRIDAS[@]}"; do
   read -r -a args <<< "${CORRIDAS[$i]#*|}"
   n="$((i + 1))/${#CORRIDAS[@]}"
 
-  if [[ -f "resultados/rnn/$nombre/f1_por_clase.csv" ]] && head -1 "resultados/rnn/$nombre/historial.csv" | grep -q cap_primero; then
+  if [[ -f "resultados/rnn/$nombre/f1_por_clase.csv" ]] && head -1 "resultados/rnn/$nombre/historial.csv" | grep -q cap_ultimo; then
     echo "[$n] $nombre ya estaba; sigo."
     continue
   fi
