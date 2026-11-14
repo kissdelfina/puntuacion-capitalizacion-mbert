@@ -1,0 +1,33 @@
+== Puntuación inicial · F1 macro 0.8437
+              precision    recall  f1-score   support
+
+        nada     0.9949    0.9972    0.9961    200515
+           ¿     0.7605    0.6338    0.6914      2791
+
+    accuracy                         0.9922    203306
+   macro avg     0.8777    0.8155    0.8437    203306
+weighted avg     0.9917    0.9922    0.9919    203306
+
+== Puntuación final · F1 macro 0.7583
+              precision    recall  f1-score   support
+
+        nada     0.9752    0.9724    0.9738    172206
+           ,     0.6198    0.6431    0.6312     12067
+           .     0.7765    0.7889    0.7826     16302
+           ?     0.6730    0.6203    0.6456      2731
+
+    accuracy                         0.9334    203306
+   macro avg     0.7611    0.7561    0.7583    203306
+weighted avg     0.9341    0.9334    0.9337    203306
+
+== Capitalización · F1 macro 0.8309
+              precision    recall  f1-score   support
+
+           0     0.9722    0.9769    0.9746    170275
+           1     0.8714    0.8517    0.8615     32063
+           2     0.7119    0.5575    0.6253       226
+           3     0.8919    0.8342    0.8621       742
+
+    accuracy                         0.9562    203306
+   macro avg     0.8619    0.8051    0.8309    203306
+weighted avg     0.9558    0.9562    0.9559    203306
