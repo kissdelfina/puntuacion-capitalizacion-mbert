@@ -23,5 +23,7 @@
   "escala": 1.0,
   "desde": null,
   "semilla": 2026,
-  "notas": "capas sin dropout (13/11): --capas 2 --dropout 0"
+  "notas": "regla cap nueva (13/11): --capas 2 --dropout 0",
+  "sin_epocas": false,
+  "regla_cap": "ultimo"
 }

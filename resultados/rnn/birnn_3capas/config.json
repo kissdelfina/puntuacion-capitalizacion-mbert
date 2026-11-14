@@ -23,5 +23,7 @@
   "escala": 1.0,
   "desde": null,
   "semilla": 2026,
-  "notas": "tanda capas (13/11): --bidireccional --capas 3 --dropout 0.2"
+  "notas": "regla cap nueva (13/11): --bidireccional --capas 3 --dropout 0.2",
+  "sin_epocas": false,
+  "regla_cap": "promedio"
 }
