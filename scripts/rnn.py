@@ -22,8 +22,10 @@ Salida:
     resultados/modelos.csv                           dos filas por modelo: split "val" (conjunto común) y
                                                      "val_completo" (metricas.registrar)
 
-El mejor modelo se elige con el F1 del conjunto común (como en todas las corridas anteriores); el de todo val se
-registra al lado, con menos ruido (~10 M palabras contra ~200 mil).
+El mejor modelo (y el plateau y el early stopping) se guía por el F1 en **todo val** (~10 M palabras, mucho menos
+ruidoso); de esa misma época se registra también el F1 en el conjunto común (~200 mil palabras), que es contra el
+que se compara con RF. Hasta el 14/11 se elegía con el conjunto común: `scripts/reelegir_epoca.py` vuelve a elegir
+la época de esas corridas con todo val, a partir de los `epoca_NN.pt`.
 
 De token a palabra: `¿` del primer token y el signo final del último (las cabezas se entrenan solo ahí); la
 capitalización, que se entrena en todos los tokens, del último en la unidireccional y del promedio de todos en la
@@ -262,6 +264,29 @@ def indices_muestra_rf(split):
     return split.off_palabras[ventana] + meta["palabra_idx"].to_numpy(), meta
 
 
+def reportar(dir_res, nombre, p, v, pos_rf, meta_rf, corpus_val, palabras_train, notas=""):
+    """Reportes del mejor modelo a partir de sus predicciones por palabra en todo val (`p`, `v`, de `evaluar`): en
+    el conjunto común (f1_por_clase.csv, por_corpus.csv, reporte.txt, confusion.json) y en todo val (los mismos con
+    `_completo`), y las dos filas de resultados/modelos.csv. Devuelve (F1 común, F1 todo val)."""
+    p_rf, v_rf = p[pos_rf], meta_rf[TAREAS].to_numpy()
+    assert (v[pos_rf] == v_rf).all(), "el conjunto común no coincide con las etiquetas de val"
+    salida = {}
+    for sufijo, pp, vv, corpus, split in (("", p_rf, v_rf, meta_rf["corpus"], "val"),
+                                          ("_completo", p, v, corpus_val, "val_completo")):
+        f1 = M.f1_tareas(vv, pp)
+        M.f1_por_clase(vv, pp).to_csv(dir_res / f"f1_por_clase{sufijo}.csv", float_format="%.4f")
+        M.por_grupo(vv, pp, corpus).to_csv(dir_res / f"por_corpus{sufijo}.csv", float_format="%.4f")
+        (dir_res / f"reporte{sufijo}.txt").write_text(M.reporte(vv, pp))
+        conf = {t: m.round(4).tolist() for t, m in M.matrices_confusion(vv, pp).items()}
+        (dir_res / f"confusion{sufijo}.json").write_text(json.dumps(conf))
+        M.registrar(f"RNN {nombre}", f1, split=split, palabras_train=palabras_train, notebook="scripts/rnn.py",
+                    notas=notas)
+        salida[split] = f1
+    print(f"mejor: F1 promedio {salida['val']['promedio']:.4f} en el conjunto común · "
+          f"{salida['val_completo']['promedio']:.4f} en todo val", flush=True)
+    return salida["val"], salida["val_completo"]
+
+
 # ---------------------------------------------------------------- entrenamiento
 
 def main():
@@ -382,7 +407,7 @@ def main():
                 fila[f"{col}_f1_promedio_{regla}"] = (fila[f"{col}_f1_ini"] + fila[f"{col}_f1_fin"] + f1_r) / 3
         fila["segundos"] = round(time.time() - t_ep, 1)
 
-        actual = f1[criterio]
+        actual = f1_completo[criterio]   # todo val (antes: el conjunto común)
         fila["mejor"] = int(actual > mejor)
         pesos_modelo = {n: p for n, p in modelo.state_dict().items() if n != "emb.weight"}   # la tabla no se guarda
         estado = {"modelo": pesos_modelo, "opt": opt.state_dict(), "epoca": epoca, "config": vars(args)}
@@ -390,8 +415,8 @@ def main():
         if not args.sin_epocas:   # solo los pesos (sin el optimizador): para poder reevaluar cualquier época
             torch.save({"modelo": pesos_modelo, "epoca": epoca, "config": vars(args)}, dir_mod / f"epoca_{epoca:02d}.pt")
         if actual > mejor:
-            mejor, sin_mejora, mejor_pred = actual, 0, p_rf
-            mejor_pred_completo, v_completo = p.astype(np.int8), v.astype(np.int8)
+            mejor, sin_mejora = actual, 0
+            mejor_pred, v_completo = p.astype(np.int8), v.astype(np.int8)
             torch.save(estado, dir_mod / "mejor.pt")
         else:
             sin_mejora += 1
@@ -400,7 +425,7 @@ def main():
         print(f"época {epoca}: val F1 ini {f1['ini']:.4f} · fin {f1['fin']:.4f} · cap {f1['cap']:.4f} "
               f"(primer token {fila['val_f1_cap_primero']:.4f}, último {fila['val_f1_cap_ultimo']:.4f}, "
               f"promedio {fila['val_f1_cap_promedio']:.4f}) · "
-              f"promedio {f1['promedio']:.4f} (todo val {f1_completo['promedio']:.4f}) · "
+              f"promedio {f1['promedio']:.4f} · todo val {f1_completo['promedio']:.4f} · "
               f"pérdida train {fila['train_perdida']:.4f} / val {pv['total']:.4f} · {fila['segundos']:.0f} s", flush=True)
         if plateau:
             plateau.step(actual)
@@ -408,28 +433,9 @@ def main():
             print(f"early stopping: {args.paciencia} épocas sin mejorar", flush=True)
             break
 
-    # reportes del mejor modelo sobre el conjunto común de val
-    v_rf = meta_rf[TAREAS].to_numpy()
-    f1 = M.f1_tareas(v_rf, mejor_pred)
-    M.f1_por_clase(v_rf, mejor_pred).to_csv(dir_res / "f1_por_clase.csv", float_format="%.4f")
-    M.por_grupo(v_rf, mejor_pred, meta_rf["corpus"]).to_csv(dir_res / "por_corpus.csv", float_format="%.4f")
-    (dir_res / "reporte.txt").write_text(M.reporte(v_rf, mejor_pred))
-    conf = {t: m.round(4).tolist() for t, m in M.matrices_confusion(v_rf, mejor_pred).items()}
-    (dir_res / "confusion.json").write_text(json.dumps(conf))
-    M.registrar(f"RNN {args.nombre}", f1, palabras_train=train.n_palabras, notebook="scripts/rnn.py", notas=args.notas)
-
-    # lo mismo en todo val
-    f1_completo = M.f1_tareas(v_completo, mejor_pred_completo)
-    M.f1_por_clase(v_completo, mejor_pred_completo).to_csv(dir_res / "f1_por_clase_completo.csv", float_format="%.4f")
-    M.por_grupo(v_completo, mejor_pred_completo, corpus_val).to_csv(dir_res / "por_corpus_completo.csv",
-                                                                     float_format="%.4f")
-    (dir_res / "reporte_completo.txt").write_text(M.reporte(v_completo, mejor_pred_completo))
-    conf = {t: m.round(4).tolist() for t, m in M.matrices_confusion(v_completo, mejor_pred_completo).items()}
-    (dir_res / "confusion_completo.json").write_text(json.dumps(conf))
-    M.registrar(f"RNN {args.nombre}", f1_completo, split="val_completo", palabras_train=train.n_palabras,
-                notebook="scripts/rnn.py", notas=args.notas)
-    print(f"mejor en todo val: F1 promedio {f1_completo['promedio']:.4f}", flush=True)
-    print(f"mejor: F1 {criterio} {mejor:.4f} · total {(time.time() - t0) / 60:.1f} min", flush=True)
+    reportar(dir_res, args.nombre, mejor_pred, v_completo, pos_rf, meta_rf, corpus_val, train.n_palabras,
+             args.notas)
+    print(f"mejor: F1 {criterio} en todo val {mejor:.4f} · total {(time.time() - t0) / 60:.1f} min", flush=True)
 
 
 if __name__ == "__main__":
