@@ -1,0 +1,40 @@
+{
+  "nombre": "birnn_3capas_coma1.5_preg2",
+  "h": 256,
+  "capas": 3,
+  "celda": "lstm",
+  "bidireccional": true,
+  "proyeccion": 0,
+  "cabezas": "lineal",
+  "k": 0,
+  "alfa": 0.0,
+  "pesos_ini": [
+    1.0,
+    2.0
+  ],
+  "pesos_fin": [
+    1.0,
+    1.5,
+    1.0,
+    2.0
+  ],
+  "pesos_cap": null,
+  "lambdas": [
+    1,
+    1,
+    1
+  ],
+  "dropout": 0.2,
+  "lr": 0.001,
+  "weight_decay": 0.0001,
+  "batch": 256,
+  "epocas": 15,
+  "paciencia": 0,
+  "sin_plateau": true,
+  "escala": 1.0,
+  "desde": null,
+  "semilla": 2026,
+  "notas": "peso de ¿ y ? sobre coma 1,5 (14/11): --bidireccional --capas 3 --dropout 0.2 --pesos-fin 1 1.5 1 2 --pesos-ini 1 2",
+  "sin_epocas": false,
+  "regla_cap": "promedio"
+}

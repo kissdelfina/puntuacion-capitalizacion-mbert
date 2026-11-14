@@ -5,12 +5,17 @@ RNN B8a_wd3e-2,val,0.8451,0.7589,0.8494,0.8178,24956995,scripts/rnn.py,biRNN B8a
 RNN B6b_wd1e-2,val,0.844,0.7528,0.8493,0.8153,24956995,scripts/rnn.py,biRNN B6b_wd1e-2,2026-11-11 00:26
 RNN B6b_wd1e-2_30ep,val,0.844,0.7528,0.8493,0.8153,24956995,scripts/rnn.py,biRNN B6b con 30 épocas,2026-11-11 09:55
 RNN birnn_3capas_coma1.5,val,0.8432,0.7564,0.8455,0.815,24956995,scripts/rnn.py,"peso de la coma, intermedios (14/11): --bidireccional --capas 3 --dropout 0.2 --pesos-fin 1 1.5 1 1",2026-11-14 01:36
+RNN birnn_3capas_coma1.5_preg1.5,val,0.8438,0.7579,0.8428,0.8148,24956995,scripts/rnn.py,"peso de ¿ y ? sobre coma 1,5 (14/11): --bidireccional --capas 3 --dropout 0.2 --pesos-fin 1 1.5 1 1.5 --pesos-ini 1 1.5",2026-11-14 03:54
+RNN birnn_3capas_coma1.5_preg1.75,val,0.8447,0.7572,0.8411,0.8144,24956995,scripts/rnn.py,"peso de ¿ y ? sobre coma 1,5 (14/11): --bidireccional --capas 3 --dropout 0.2 --pesos-fin 1 1.5 1 1.75 --pesos-ini 1 1.75",2026-11-14 04:12
+RNN birnn_3capas_coma1.5_preg1.25,val,0.846,0.7561,0.8382,0.8134,24956995,scripts/rnn.py,"peso de ¿ y ? sobre coma 1,5 (14/11): --bidireccional --capas 3 --dropout 0.2 --pesos-fin 1 1.5 1 1.25 --pesos-ini 1 1.25",2026-11-14 03:36
 RNN birnn_3capas_coma2,val,0.8429,0.7526,0.8445,0.8133,24956995,scripts/rnn.py,peso de la coma (14/11): --bidireccional --capas 3 --dropout 0.2 --pesos-fin 1 2 1 1,2026-11-13 23:46
 RNN birnn_3capas,val,0.8425,0.7534,0.8427,0.8129,24956995,scripts/rnn.py,regla cap nueva (13/11): --bidireccional --capas 3 --dropout 0.2,2026-11-13 18:29
 RNN birnn_3capas_coma1.25,val,0.8437,0.7554,0.8397,0.8129,24956995,scripts/rnn.py,"peso de la coma, intermedios (14/11): --bidireccional --capas 3 --dropout 0.2 --pesos-fin 1 1.25 1 1",2026-11-14 01:18
 RNN birnn_3capas_coma1.75,val,0.8445,0.7572,0.8346,0.8121,24956995,scripts/rnn.py,"peso de la coma, intermedios (14/11): --bidireccional --capas 3 --dropout 0.2 --pesos-fin 1 1.75 1 1",2026-11-14 01:54
 RNN B8c_drop03,val,0.8385,0.7508,0.8431,0.8108,24956995,scripts/rnn.py,biRNN B8c_drop03,2026-11-11 13:19
 RNN birnn_3capas_coma3,val,0.843,0.7432,0.8445,0.8102,24956995,scripts/rnn.py,peso de la coma (14/11): --bidireccional --capas 3 --dropout 0.2 --pesos-fin 1 3 1 1,2026-11-14 00:04
+RNN birnn_3capas_coma1.5_preg2,val,0.844,0.7534,0.8314,0.8096,24956995,scripts/rnn.py,"peso de ¿ y ? sobre coma 1,5 (14/11): --bidireccional --capas 3 --dropout 0.2 --pesos-fin 1 1.5 1 2 --pesos-ini 1 2",2026-11-14 04:31
+RNN birnn_3capas_coma1.5_preg3,val,0.8406,0.7515,0.8365,0.8095,24956995,scripts/rnn.py,"peso de ¿ y ? sobre coma 1,5 (14/11): --bidireccional --capas 3 --dropout 0.2 --pesos-fin 1 1.5 1 3 --pesos-ini 1 3",2026-11-14 04:49
 RNN B6c_h512_drop02,val,0.8403,0.749,0.8389,0.8094,24956995,scripts/rnn.py,biRNN B6c_h512_drop02,2026-11-11 08:43
 RNN B6_drop02,val,0.8382,0.7437,0.8391,0.807,24956995,scripts/rnn.py,biRNN B6_drop02,2026-11-11 00:10
 RNN B8b_wd1e-1,val,0.8379,0.7462,0.8353,0.8065,24956995,scripts/rnn.py,biRNN B8b_wd1e-1,2026-11-11 13:04
@@ -19,6 +24,7 @@ RNN birnn_3capas_d0,val,0.837,0.7459,0.8335,0.8055,24956995,scripts/rnn.py,regla
 RNN birnn_3capas_coma4,val,0.838,0.7396,0.8388,0.8055,24956995,scripts/rnn.py,peso de la coma (14/11): --bidireccional --capas 3 --dropout 0.2 --pesos-fin 1 4 1 1,2026-11-14 00:22
 RNN birnn_2capas,val,0.8364,0.7476,0.8317,0.8052,24956995,scripts/rnn.py,regla cap nueva (13/11): --bidireccional --capas 2 --dropout 0.2,2026-11-13 18:02
 RNN birnn_2capas_d0,val,0.8347,0.7399,0.8359,0.8035,24956995,scripts/rnn.py,regla cap nueva (13/11): --bidireccional --capas 2 --dropout 0,2026-11-13 17:14
+RNN birnn_3capas_coma1.5_preg4,val,0.8321,0.7435,0.8327,0.8028,24956995,scripts/rnn.py,"peso de ¿ y ? sobre coma 1,5 (14/11): --bidireccional --capas 3 --dropout 0.2 --pesos-fin 1 1.5 1 4 --pesos-ini 1 4",2026-11-14 05:07
 RNN B2a_capas2,val,0.8349,0.7378,0.8347,0.8025,24956995,scripts/rnn.py,biRNN B2a_capas2,2026-11-10 22:28
 RNN B3_proy256,val,0.8298,0.7292,0.8263,0.7951,24956995,scripts/rnn.py,biRNN B3_proy256,2026-11-10 23:00
 RNN B2b_capas3,val,0.828,0.7252,0.8319,0.795,24956995,scripts/rnn.py,biRNN B2b_capas3,2026-11-10 22:48
@@ -59,17 +65,23 @@ RF a.ii A2hp_forma_tokens,val,0.6333,0.3053,0.3964,0.445,500000,scripts/rf.py,"a
 RF a.ii A2_forma_tokens,val,0.6288,0.3053,0.3964,0.4435,500000,scripts/rf.py,a.ii completo: 10 atributos de forma + n_tokens,2026-11-13 13:05
 RF a.ii A1hp_forma,val,0.6234,0.2908,0.3611,0.4251,500000,scripts/rf.py,"a.ii A1 con búsqueda de hiperparámetros (scripts/barrido_rf.py: 21 candidatos, el mejor de cada tarea por F1 en val)",2026-11-13 13:13
 RF a.ii A1_forma,val,0.623,0.29,0.36,0.4243,500000,scripts/rf.py,a.ii con los 10 atributos de forma de la palabra,2026-11-13 13:04
+RNN birnn_3capas_coma1.5_preg1.25,val_completo,0.8504,0.7574,0.8541,0.8207,24956995,scripts/rnn.py,"peso de ¿ y ? sobre coma 1,5 (14/11): --bidireccional --capas 3 --dropout 0.2 --pesos-fin 1 1.5 1 1.25 --pesos-ini 1 1.25",2026-11-14 03:36
+RNN birnn_3capas_coma1.5_preg1.5,val_completo,0.8507,0.758,0.8534,0.8207,24956995,scripts/rnn.py,"peso de ¿ y ? sobre coma 1,5 (14/11): --bidireccional --capas 3 --dropout 0.2 --pesos-fin 1 1.5 1 1.5 --pesos-ini 1 1.5",2026-11-14 03:54
+RNN birnn_3capas_coma1.5_preg1.75,val_completo,0.8505,0.7571,0.8528,0.8201,24956995,scripts/rnn.py,"peso de ¿ y ? sobre coma 1,5 (14/11): --bidireccional --capas 3 --dropout 0.2 --pesos-fin 1 1.5 1 1.75 --pesos-ini 1 1.75",2026-11-14 04:12
 RNN birnn_3capas_coma1.25,val_completo,0.8483,0.7551,0.855,0.8195,24956995,scripts/rnn.py,"peso de la coma, intermedios (14/11): --bidireccional --capas 3 --dropout 0.2 --pesos-fin 1 1.25 1 1",2026-11-14 01:18
 RNN birnn_3capas_coma1.5,val_completo,0.8478,0.7565,0.8535,0.8193,24956995,scripts/rnn.py,"peso de la coma, intermedios (14/11): --bidireccional --capas 3 --dropout 0.2 --pesos-fin 1 1.5 1 1",2026-11-14 01:36
+RNN birnn_3capas_coma1.5_preg2,val_completo,0.8499,0.7561,0.8515,0.8192,24956995,scripts/rnn.py,"peso de ¿ y ? sobre coma 1,5 (14/11): --bidireccional --capas 3 --dropout 0.2 --pesos-fin 1 1.5 1 2 --pesos-ini 1 2",2026-11-14 04:31
 RNN birnn_3capas_coma1.75,val_completo,0.8483,0.7563,0.8523,0.819,24956995,scripts/rnn.py,"peso de la coma, intermedios (14/11): --bidireccional --capas 3 --dropout 0.2 --pesos-fin 1 1.75 1 1",2026-11-14 01:55
 RNN birnn_3capas_coma2,val_completo,0.8482,0.7551,0.852,0.8184,24956995,scripts/rnn.py,peso de la coma (14/11): --bidireccional --capas 3 --dropout 0.2 --pesos-fin 1 2 1 1,2026-11-13 23:46
 RNN birnn_3capas,val_completo,0.8483,0.7533,0.8532,0.8183,24956995,scripts/rnn.py,regla cap nueva (13/11): --bidireccional --capas 3 --dropout 0.2,2026-11-13 18:29
+RNN birnn_3capas_coma1.5_preg3,val_completo,0.846,0.7516,0.8512,0.8163,24956995,scripts/rnn.py,"peso de ¿ y ? sobre coma 1,5 (14/11): --bidireccional --capas 3 --dropout 0.2 --pesos-fin 1 1.5 1 3 --pesos-ini 1 3",2026-11-14 04:49
 RNN birnn_3capas_coma3,val_completo,0.8481,0.7454,0.8533,0.8156,24956995,scripts/rnn.py,peso de la coma (14/11): --bidireccional --capas 3 --dropout 0.2 --pesos-fin 1 3 1 1,2026-11-14 00:04
 RNN birnn_2capas,val_completo,0.8444,0.7462,0.8508,0.8138,24956995,scripts/rnn.py,regla cap nueva (13/11): --bidireccional --capas 2 --dropout 0.2,2026-11-13 18:02
 RNN birnn_3capas_d0,val_completo,0.8439,0.7464,0.8478,0.8127,24956995,scripts/rnn.py,regla cap nueva (13/11): --bidireccional --capas 3 --dropout 0,2026-11-13 17:41
 RNN birnn_3capas_coma4,val_completo,0.8462,0.7407,0.8511,0.8127,24956995,scripts/rnn.py,peso de la coma (14/11): --bidireccional --capas 3 --dropout 0.2 --pesos-fin 1 4 1 1,2026-11-14 00:23
 RNN birnn_2capas_d0,val_completo,0.8428,0.7416,0.8489,0.8111,24956995,scripts/rnn.py,regla cap nueva (13/11): --bidireccional --capas 2 --dropout 0,2026-11-13 17:15
 RNN birnn_2capas_s2,val_completo,0.8407,0.7429,0.849,0.8109,24956995,scripts/rnn.py,tanda capas (13/11): --bidireccional --capas 2 --dropout 0.2 --semilla 2027,2026-11-13 00:59
+RNN birnn_3capas_coma1.5_preg4,val_completo,0.8368,0.744,0.8505,0.8104,24956995,scripts/rnn.py,"peso de ¿ y ? sobre coma 1,5 (14/11): --bidireccional --capas 3 --dropout 0.2 --pesos-fin 1 1.5 1 4 --pesos-ini 1 4",2026-11-14 05:07
 RNN birnn_basica,val_completo,0.8335,0.7059,0.8367,0.792,24956995,scripts/rnn.py,regla cap nueva (13/11): --bidireccional --dropout 0,2026-11-13 16:54
 RNN birnn_basica_drop02,val_completo,0.8326,0.7035,0.834,0.79,24956995,scripts/rnn.py,básicas con dropout (14/11): --bidireccional --dropout 0.2,2026-11-13 23:20
 RNN rnn_3capas_d0,val_completo,0.7319,0.5372,0.8142,0.6944,24956995,scripts/rnn.py,regla cap nueva (13/11): --capas 3 --dropout 0,2026-11-13 17:23
