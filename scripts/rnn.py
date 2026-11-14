@@ -182,15 +182,24 @@ def recortar(logits, k, T):
     return {t: z[:, k:k + T] for t, z in logits.items()}
 
 
-def pesos_de_clase(split, alfa):
-    if alfa == 0:
-        return {t: None for t in TAREAS}
+def pesos_de_clase(split, alfa, a_mano=None):
+    """Peso de cada clase en la pérdida de cada tarea. `a_mano` = {tarea: [peso de cada clase]} (--pesos-ini/fin/cap)
+    manda sobre `alfa` en esa tarea; sin ninguno de los dos, None (pesos uniformes). La entropía cruzada con pesos
+    divide por la suma de los pesos del batch, así que lo que importa es la proporción entre clases: `1 2 1 1` en fin
+    es "cada coma cuenta el doble que cualquier otra palabra"."""
+    a_mano = a_mano or {}
     mascaras = {"ini": split.primero, "fin": split.ultimo, "cap": torch.ones_like(split.primero)}
     pesos = {}
     for t in TAREAS:
-        frec = torch.bincount(split.y[t][mascaras[t]], minlength=N_CLASES[t]).double()
-        w = (frec.sum() / frec.clamp(min=1)) ** alfa
-        pesos[t] = (w / w.mean()).float()
+        if a_mano.get(t):
+            assert len(a_mano[t]) == N_CLASES[t], f"--pesos-{t}: hacen falta {N_CLASES[t]} pesos"
+            pesos[t] = torch.tensor(a_mano[t], dtype=torch.float32, device=split.ids.device)
+        elif alfa:
+            frec = torch.bincount(split.y[t][mascaras[t]], minlength=N_CLASES[t]).double()
+            w = (frec.sum() / frec.clamp(min=1)) ** alfa
+            pesos[t] = (w / w.mean()).float()
+        else:
+            pesos[t] = None
     return pesos
 
 
@@ -266,6 +275,10 @@ def main():
     ap.add_argument("--cabezas", default="lineal", choices=["lineal", "mlp"])
     ap.add_argument("--k", type=int, default=0, help="shift: la salida del token t sale al leer el t+k")
     ap.add_argument("--alfa", type=float, default=0.0, help="pesos de clase (1/frecuencia)^alfa")
+    ap.add_argument("--pesos-ini", type=float, nargs=2, metavar=("NADA", "¿"), help="pesos de clase a mano (ini)")
+    ap.add_argument("--pesos-fin", type=float, nargs=4, metavar=("NADA", "COMA", "PUNTO", "PREG"),
+                    help="pesos de clase a mano (fin), p. ej. 1 2 1 1: la coma cuenta el doble")
+    ap.add_argument("--pesos-cap", type=float, nargs=4, metavar=("C0", "C1", "C2", "C3"), help="pesos de clase a mano (cap)")
     ap.add_argument("--lambdas", type=float, nargs=3, default=[1, 1, 1], metavar=("INI", "FIN", "CAP"))
     ap.add_argument("--dropout", type=float, default=0.2)
     ap.add_argument("--lr", type=float, default=1e-3)
@@ -311,7 +324,9 @@ def main():
         for g in opt.param_groups:
             g["lr"] = args.lr
     plateau = None if args.sin_plateau else torch.optim.lr_scheduler.ReduceLROnPlateau(opt, "max", 0.5, patience=1)
-    pesos = pesos_de_clase(train, args.alfa)
+    pesos = pesos_de_clase(train, args.alfa, {"ini": args.pesos_ini, "fin": args.pesos_fin, "cap": args.pesos_cap})
+    print("pesos de clase: " + " · ".join(f"{t} {'uniformes' if w is None else [round(x, 3) for x in w.tolist()]}"
+                                         for t, w in pesos.items()), flush=True)
     lam = dict(zip(TAREAS, args.lambdas))
     unica = [t for t in TAREAS if lam[t] > 0]
     criterio = unica[0] if len(unica) == 1 else "promedio"
