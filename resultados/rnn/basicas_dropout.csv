@@ -1,0 +1,5 @@
+corrida,mejor_epoca,epocas,comun_ini,comun_fin,comun_cap,comun_promedio,completo_ini,completo_fin,completo_cap,completo_promedio,completo_cap_primero,completo_cap_ultimo,completo_cap_promedio,min_por_epoca
+rnn_basica,14,15,0.7266,0.5203,0.7959,0.6809,0.7276,0.5231,0.8104,0.687,0.636,0.8104,0.7887,0.4
+birnn_basica,14,15,0.8219,0.7036,0.8247,0.7834,0.8335,0.7059,0.8367,0.792,0.8274,0.8282,0.8367,0.6
+rnn_basica_drop02,9,15,0.7269,0.5052,0.7967,0.6763,0.725,0.5052,0.8044,0.6782,0.6108,0.8044,0.7735,0.4
+birnn_basica_drop02,15,15,0.8208,0.7038,0.8138,0.7795,0.8326,0.7036,0.834,0.79,0.829,0.828,0.834,0.6

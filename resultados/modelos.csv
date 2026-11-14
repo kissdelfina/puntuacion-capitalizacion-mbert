@@ -20,6 +20,7 @@ RNN B5_h512,val,0.8279,0.7202,0.82,0.7893,24956995,scripts/rnn.py,biRNN B5_h512,
 RNN B4_mlp,val,0.8239,0.7095,0.8177,0.7837,24956995,scripts/rnn.py,biRNN B4_mlp,2026-11-10 23:17
 RNN birnn_basica,val,0.8219,0.7036,0.8247,0.7834,24956995,scripts/rnn.py,regla cap nueva (13/11): --bidireccional --dropout 0,2026-11-13 16:54
 RNN c4b_shift3_h512,val,0.8218,0.7172,0.8103,0.7831,24956995,scripts/rnn.py,"corrida 4b: h 512 (k 3, dropout 0)",2026-11-10 19:50
+RNN birnn_basica_drop02,val,0.8208,0.7038,0.8137,0.7795,24956995,scripts/rnn.py,básicas con dropout (14/11): --bidireccional --dropout 0.2,2026-11-13 23:20
 RNN B1_base,val,0.8211,0.7012,0.8118,0.7781,24956995,scripts/rnn.py,biRNN B1_base,2026-11-10 22:19
 RNN c3b_drop0,val,0.8185,0.7059,0.8094,0.7779,24956995,scripts/rnn.py,corrida 3b: dropout 0 (k 3),2026-11-10 19:19
 RNN c2_shift5,val,0.8181,0.7062,0.8086,0.7776,24956995,scripts/rnn.py,corrida 2: shift k=5,2026-11-10 18:59
@@ -36,6 +37,7 @@ RNN rnn_3capas_d0,val,0.7316,0.5341,0.7962,0.6873,24956995,scripts/rnn.py,regla 
 RNN rnn_2capas_d0,val,0.731,0.5254,0.7917,0.6827,24956995,scripts/rnn.py,regla cap nueva (13/11): --capas 2 --dropout 0,2026-11-13 17:01
 RNN rnn_basica,val,0.7266,0.5203,0.7959,0.6809,24956995,scripts/rnn.py,regla cap nueva (13/11): --dropout 0,2026-11-13 16:45
 RNN rnn_2capas,val,0.7264,0.5216,0.7946,0.6808,24956995,scripts/rnn.py,regla cap nueva (13/11): --capas 2 --dropout 0.2,2026-11-13 17:48
+RNN rnn_basica_drop02,val,0.7269,0.5052,0.7967,0.6763,24956995,scripts/rnn.py,básicas con dropout (14/11): --dropout 0.2,2026-11-13 23:11
 RNN c4a_base_h512,val,0.7375,0.5277,0.6474,0.6376,24956995,scripts/rnn.py,"corrida 4a: h 512 (base, k 0, dropout 0)",2026-11-11 10:24
 RNN rnn_2capas_s2,val,0.7321,0.5262,0.636,0.6314,24956995,scripts/rnn.py,tanda capas (13/11): --capas 2 --dropout 0.2 --semilla 2027,2026-11-13 01:06
 RNN c3c_base_drop0,val,0.7275,0.5246,0.6378,0.6299,24956995,scripts/rnn.py,"corrida 3c: dropout 0 (base, k 0)",2026-11-10 19:30
@@ -57,9 +59,11 @@ RNN birnn_3capas_d0,val_completo,0.8439,0.7464,0.8478,0.8127,24956995,scripts/rn
 RNN birnn_2capas_d0,val_completo,0.8428,0.7416,0.8489,0.8111,24956995,scripts/rnn.py,regla cap nueva (13/11): --bidireccional --capas 2 --dropout 0,2026-11-13 17:15
 RNN birnn_2capas_s2,val_completo,0.8407,0.7429,0.849,0.8109,24956995,scripts/rnn.py,tanda capas (13/11): --bidireccional --capas 2 --dropout 0.2 --semilla 2027,2026-11-13 00:59
 RNN birnn_basica,val_completo,0.8335,0.7059,0.8367,0.792,24956995,scripts/rnn.py,regla cap nueva (13/11): --bidireccional --dropout 0,2026-11-13 16:54
+RNN birnn_basica_drop02,val_completo,0.8326,0.7035,0.834,0.79,24956995,scripts/rnn.py,básicas con dropout (14/11): --bidireccional --dropout 0.2,2026-11-13 23:20
 RNN rnn_3capas_d0,val_completo,0.7319,0.5372,0.8142,0.6944,24956995,scripts/rnn.py,regla cap nueva (13/11): --capas 3 --dropout 0,2026-11-13 17:23
 RNN rnn_3capas,val_completo,0.7299,0.5336,0.8195,0.6943,24956995,scripts/rnn.py,regla cap nueva (13/11): --capas 3 --dropout 0.2,2026-11-13 18:11
 RNN rnn_2capas_d0,val_completo,0.7302,0.5265,0.813,0.6899,24956995,scripts/rnn.py,regla cap nueva (13/11): --capas 2 --dropout 0,2026-11-13 17:01
 RNN rnn_2capas,val_completo,0.7265,0.5242,0.8168,0.6892,24956995,scripts/rnn.py,regla cap nueva (13/11): --capas 2 --dropout 0.2,2026-11-13 17:48
 RNN rnn_basica,val_completo,0.7276,0.5231,0.8104,0.687,24956995,scripts/rnn.py,regla cap nueva (13/11): --dropout 0,2026-11-13 16:45
+RNN rnn_basica_drop02,val_completo,0.725,0.5052,0.8044,0.6782,24956995,scripts/rnn.py,básicas con dropout (14/11): --dropout 0.2,2026-11-13 23:11
 RNN rnn_2capas_s2,val_completo,0.7305,0.5311,0.6428,0.6348,24956995,scripts/rnn.py,tanda capas (13/11): --capas 2 --dropout 0.2 --semilla 2027,2026-11-13 01:06
