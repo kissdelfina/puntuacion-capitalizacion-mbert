@@ -14,8 +14,8 @@
 # Corridas:
 #   birnn_3capas_coma1.5_preg1.5_h512_drop04_emb1e-4   --h 512 --dropout 0.4 --lr-emb 1e-4
 #
-# Ojo con el disco: como la tabla entrenada se guarda en cada checkpoint, cada .pt pesa ~370 MB más
-# (15 épocas + ultimo + mejor ≈ 6 GB en data/modelos/).
+# Disco: la tabla entrenada va en cada checkpoint (~370 MB más por .pt), así que con --sin-epocas se guardan solo
+# ultimo.pt y mejor.pt (~0,8 GB). La mejor época ya se elige con todo val, así que no hace falta reelegir_epoca.py.
 # Qué mirar: si el F1 sube respecto de drop04 más allá del ruido entre semillas (~0,002) y si el overfitting
 # aparece antes (pérdida de val mínima más temprano).
 # Avisa por ntfy al terminar cada corrida y al final. Retoma: saltea las que ya terminaron.
@@ -30,7 +30,7 @@ if [[ "${1:-}" == "--prueba" ]]; then
   PREFIJO="prueba_"
   EXTRA=(--epocas 1 --escala 0.01)
 fi
-COMUNES=(--paciencia 0 --sin-plateau)
+COMUNES=(--paciencia 0 --sin-plateau --sin-epocas)
 
 # nombre|argumentos
 CORRIDAS=(
