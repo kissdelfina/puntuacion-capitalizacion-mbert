@@ -8,11 +8,14 @@
 # Todo lo demás igual (BiLSTM de 3 capas, h 512, dropout 0,4; pesos de clase: coma 1,5, `¿` y `?` 1,5; lambdas 1 1 1;
 # lr 1e-3, batch 256, 15 épocas, sin early stopping ni plateau, semilla 2026). Mejor época por F1 promedio en todo val.
 #
-#   bash experimentos/2026_11_16-embeddings.sh            # la corrida (~50 min en la 3090)
+#   bash experimentos/2026_11_16-embeddings.sh            # las corridas (~50 min cada una en la 3090)
 #   bash experimentos/2026_11_16-embeddings.sh --prueba   # 1 % de train y 1 época, para probar el script
 #
 # Corridas:
 #   birnn_3capas_coma1.5_preg1.5_h512_drop04_emb1e-4   --h 512 --dropout 0.4 --lr-emb 1e-4
+#   birnn_3capas_coma1.5_preg1.5_h512_drop04_emb1e-3   --h 512 --dropout 0.4 --lr-emb 1e-3   (agregada el 16/11)
+# Con 1e-4 dio 0,8237 en todo val contra 0,8248 de drop04 (dentro del ruido). La de 1e-3 prueba el otro extremo: la
+# tabla con el mismo lr que la red. Como el script saltea las corridas terminadas, volver a correrlo hace solo esta.
 #
 # Disco: la tabla entrenada va en cada checkpoint (~370 MB más por .pt), así que con --sin-epocas se guardan solo
 # ultimo.pt y mejor.pt (~0,8 GB). La mejor época ya se elige con todo val, así que no hace falta reelegir_epoca.py.
@@ -35,6 +38,7 @@ COMUNES=(--paciencia 0 --sin-plateau --sin-epocas)
 # nombre|argumentos
 CORRIDAS=(
   "birnn_3capas_coma1.5_preg1.5_h512_drop04_emb1e-4|--bidireccional --capas 3 --pesos-fin 1 1.5 1 1.5 --pesos-ini 1 1.5 --h 512 --dropout 0.4 --lr-emb 1e-4"
+  "birnn_3capas_coma1.5_preg1.5_h512_drop04_emb1e-3|--bidireccional --capas 3 --pesos-fin 1 1.5 1 1.5 --pesos-ini 1 1.5 --h 512 --dropout 0.4 --lr-emb 1e-3"
 )
 COMPARAR=(birnn_3capas_coma1.5_preg1.5_h512_drop04)   # para el resumen
 
