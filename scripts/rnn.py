@@ -1,5 +1,5 @@
-"""RNN multitarea (modelos b y c): embedding de mBERT congelado -> [proyección] -> LSTM (uni o bidireccional) ->
-3 cabezas, lineales o MLP (ver docs/plan_RNN_uni.md y docs/plan_biRNN.md).
+"""RNN multitarea (modelos b y c): embedding de mBERT (congelado, o ajustado con --lr-emb) -> [proyección] ->
+LSTM (uni o bidireccional) -> 3 cabezas, lineales o MLP (ver docs/plan_RNN_uni.md y docs/plan_biRNN.md).
 
     uv run python scripts/rnn.py --nombre prueba --escala 0.05 --epocas 1          # prueba del pipeline
     uv run python scripts/rnn.py --nombre c0_lr1e-3 --lr 1e-3 --epocas 3 --paciencia 0 --sin-plateau
@@ -308,6 +308,7 @@ def main():
     ap.add_argument("--dropout", type=float, default=0.2)
     ap.add_argument("--lr", type=float, default=1e-3)
     ap.add_argument("--weight-decay", type=float, default=1e-4)
+    ap.add_argument("--lr-emb", type=float, default=0, help="lr de la tabla de embeddings (0 = congelada)")
     ap.add_argument("--batch", type=int, default=256)
     ap.add_argument("--epocas", type=int, default=15)
     ap.add_argument("--paciencia", type=int, default=3, help="0 = sin early stopping")
@@ -339,8 +340,10 @@ def main():
 
     modelo = RNNMultitarea(np.load(EMB), args.h, args.capas, args.dropout, args.celda, args.bidireccional,
                            args.proyeccion, args.cabezas).to(disp)
-    opt = torch.optim.AdamW([p for p in modelo.parameters() if p.requires_grad], lr=args.lr,
-                            weight_decay=args.weight_decay)
+    modelo.emb.weight.requires_grad_(args.lr_emb > 0)   # con --lr-emb la tabla de mBERT se ajusta, con su propio lr
+    red = [p for n, p in modelo.named_parameters() if p.requires_grad and n != "emb.weight"]
+    grupos = [{"params": red}] + ([{"params": [modelo.emb.weight], "lr": args.lr_emb}] if args.lr_emb > 0 else [])
+    opt = torch.optim.AdamW(grupos, lr=args.lr, weight_decay=args.weight_decay)
     if args.desde:
         ck = torch.load(MODELOS / args.desde / "ultimo.pt", map_location=disp)
         faltan = modelo.load_state_dict(ck["modelo"], strict=False).missing_keys
@@ -409,7 +412,8 @@ def main():
 
         actual = f1_completo[criterio]   # todo val (antes: el conjunto común)
         fila["mejor"] = int(actual > mejor)
-        pesos_modelo = {n: p for n, p in modelo.state_dict().items() if n != "emb.weight"}   # la tabla no se guarda
+        # la tabla congelada no se guarda (es la de mBERT); la entrenada sí
+        pesos_modelo = {n: p for n, p in modelo.state_dict().items() if n != "emb.weight" or args.lr_emb > 0}
         estado = {"modelo": pesos_modelo, "opt": opt.state_dict(), "epoca": epoca, "config": vars(args)}
         torch.save(estado, dir_mod / "ultimo.pt")
         if not args.sin_epocas:   # solo los pesos (sin el optimizador): para poder reevaluar cualquier época
