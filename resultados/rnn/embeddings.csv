@@ -1,0 +1,4 @@
+corrida,h,dropout,lr_emb,parametros,mejor_epoca,epocas,completo_ini,completo_fin,completo_cap,completo_promedio,comun_ini,comun_fin,comun_cap,comun_promedio,f1_abre,f1_coma,f1_punto,f1_cierra,min_por_epoca
+birnn_3capas_coma1.5_preg1.5_h512_drop04,512,0.4,0.0,17860618,7,15,0.8537,0.7641,0.8567,0.8248,0.8494,0.7624,0.8402,0.8174,0.711,0.63,0.7907,0.6622,2.9
+birnn_3capas_coma1.5_preg1.5_h512_drop04_emb1e-4,512,0.4,0.0001,17860618,7,15,0.8526,0.7621,0.8565,0.8237,0.8467,0.7599,0.8305,0.8124,0.7089,0.6275,0.7886,0.6588,3.3
+birnn_3capas_coma1.5_preg1.5_h512_drop04_emb1e-3,512,0.4,0.001,17860618,4,15,0.8526,0.7581,0.854,0.8216,0.8441,0.7577,0.8432,0.815,0.7089,0.6213,0.7812,0.6568,3.3
