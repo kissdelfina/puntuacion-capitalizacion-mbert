@@ -1,0 +1,38 @@
+{
+  "nombre": "prueba_rnn_3capas_coma1.5_preg1.5_h512_drop04_k3",
+  "h": 512,
+  "capas": 3,
+  "bidireccional": false,
+  "proyeccion": 0,
+  "cabezas": "lineal",
+  "k": 3,
+  "alfa": 0.0,
+  "pesos_ini": [
+    1.0,
+    1.5
+  ],
+  "pesos_fin": [
+    1.0,
+    1.5,
+    1.0,
+    1.5
+  ],
+  "lambdas": [
+    1,
+    1,
+    1
+  ],
+  "dropout": 0.4,
+  "lr": 0.001,
+  "weight_decay": 0.0001,
+  "lr_emb": 0,
+  "batch": 256,
+  "epocas": 1,
+  "paciencia": 0,
+  "escala": 0.01,
+  "desde": null,
+  "semilla": 2026,
+  "notas": "receta de la BiRNN final en la uni (18/11): --capas 3 --pesos-fin 1 1.5 1 1.5 --pesos-ini 1 1.5 --h 512 --dropout 0.4 --k 3",
+  "sin_epocas": false,
+  "regla_cap": "ultimo"
+}
