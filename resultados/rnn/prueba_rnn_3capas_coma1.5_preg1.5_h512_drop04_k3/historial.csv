@@ -1,2 +1,0 @@
-epoca,lr,segundos_train,train_perdida,train_perdida_ini,train_perdida_fin,train_perdida_cap,trainm_perdida,trainm_f1_ini,trainm_f1_fin,trainm_f1_cap,trainm_f1_promedio,val_perdida,val_perdida_ini,val_perdida_fin,val_perdida_cap,val_f1_ini,val_f1_fin,val_f1_cap,val_f1_promedio,valcompleto_f1_ini,valcompleto_f1_fin,valcompleto_f1_cap,valcompleto_f1_promedio,segundos,mejor
-1,0.00100,0.80000,1.61504,0.16164,0.77202,0.68138,1.16541,0.49661,0.22889,0.22904,0.31818,1.19169,0.07396,0.59183,0.52589,0.49654,0.22929,0.22790,0.31791,0.49656,0.22932,0.22785,0.31791,11.20000,1

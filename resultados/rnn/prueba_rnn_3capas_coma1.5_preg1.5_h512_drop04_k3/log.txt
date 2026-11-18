@@ -1,7 +1,0 @@
-datos en 1 s, train 6,292 ventanas (333,752 tokens), val 256,541, muestra de train 125 ventanas, cuda
-pesos de clase: ini [1.0, 1.5], fin [1.0, 1.5, 1.0, 1.5], cap uniformes
-6,833,162 parámetros entrenables, criterio: F1 promedio
-  época 1, batch 25/25, 1 s, pérdida 1.6150
-época 1: val F1 ini 0.4965, fin 0.2293, cap 0.2279, promedio 0.3179, todo val 0.3179, pérdida train 1.6150 / val 1.1917, 11 s
-mejor: F1 promedio 0.3179 en el conjunto común, 0.3179 en todo val
-mejor: F1 promedio en todo val 0.3179, total 0.4 min
