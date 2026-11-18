@@ -1,8 +1,11 @@
 # TP II — Resultados de la RNN bidireccional
 
-Plan: `docs/plan_biRNN.md`. Código: `scripts/rnn.py`, `scripts/correr_birnn.py` (cadena B0–B6c) y
+Plan: `docs/plan_biRNN.md`. Código: `scripts/rnn.py`, `experimentos/correr_birnn.py` (cadena B0–B6c) y
 `scripts/graficar_rnn.py`. Datos: `instancias-v2`. Evaluación: F1 macro a nivel palabra sobre el conjunto común de val
 (203 mil palabras). Historial: `resultados/rnn/B*/` y `resultados/rnn/birnn_log.txt`.
+
+Salvo B0, estas corridas usaron `ReduceLROnPlateau` (el lr baja a la mitad si val no mejora), que se sacó de `scripts/rnn.py` el 18/11.
+Para reproducirlas hay que usar el código del commit `8046a17`.
 
 ## Resumen
 
@@ -79,7 +82,7 @@ BiLSTM 1 × 256, 3 épocas, sin early stopping ni plateau.
 
 ## B8–B9 — más regularización y 3 capas
 
-Segunda cadena (`scripts/correr_birnn_reg.py`), desde B6b: B6b quedaba con una brecha grande entre train y val (F1 de
+Segunda cadena (`experimentos/correr_birnn_reg.py`), desde B6b: B6b quedaba con una brecha grande entre train y val (F1 de
 fin 0,814 / 0,753; de cap 0,937 / 0,849).
 
 ![F1 en val por época, B8–B9](figuras/b8_f1.png)

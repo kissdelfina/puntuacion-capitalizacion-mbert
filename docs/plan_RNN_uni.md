@@ -129,7 +129,7 @@ del póster), con una fila por época:
 | `train_perdida`, `train_perdida_{ini,fin,cap}` | train | promedio durante la época (gratis; con dropout activo) |
 | `trainm_perdida`, `trainm_f1_{ini,fin,cap,promedio}` | muestra fija de train | al final de la época, en modo evaluación |
 | `val_perdida`, `val_perdida_{ini,fin,cap}` | val completo | al final de la época |
-| `val_f1_{ini,fin,cap,promedio}` | conjunto común de val (`en_muestra_rf`) | al final de la época |
+| `val_f1_{ini,fin,cap,promedio}` | conjunto común de val (`rnn.indices_muestra_rf`) | al final de la época |
 | `mejor` | — | 1 si se guardó el checkpoint |
 
 - **Muestra fija de train**: 1 de cada 50 ventanas (~12,6 mil, ~500 mil palabras), con la misma semilla en todas
@@ -145,9 +145,9 @@ del póster), con una fila por época:
 
 ## Evaluación
 
-- Según `scripts/metricas.py`: predicción = argmax por token; a palabras con `palabras_desde_tokens` (`ini` y `cap`
-  del primer token, `fin` del último); F1 macro por tarea (2/4/4 clases) y promedio.
-- Conjunto: las palabras de `data/processed/rf/val_palabras.parquet` (`en_muestra_rf`), comunes a todos los modelos.
+- Según `src/tp2/metricas.py`: predicción = argmax por token; a palabras con `ini` del primer token, `fin` del último
+  y `cap` según `rnn.regla_cap`; F1 macro por tarea (2/4/4 clases) y promedio.
+- Conjunto: las palabras de `data/processed/rf/val_palabras.parquet` (`rnn.indices_muestra_rf`), comunes a todos los modelos.
   Requiere correr antes `uv run python scripts/armar_rf.py`.
 - Cada corrida se registra con `metricas.registrar` en `resultados/modelos.csv`. Test no se mira hasta el final.
 

@@ -1,8 +1,8 @@
 """Corre en cadena las corridas B0–B6c de la RNN bidireccional (docs/plan_biRNN.md), una por una, y en cada paso se
 queda con la mejor configuración (mayor F1 promedio en val) para la corrida siguiente.
 
-    nohup uv run python scripts/correr_birnn.py > resultados/rnn/birnn_log.txt 2>&1 &    # todo, sin intervención
-    uv run python scripts/correr_birnn.py --prueba                                        # prueba a escala chica
+    nohup uv run python experimentos/correr_birnn.py > resultados/rnn/birnn_log.txt 2>&1 &    # todo, sin intervención
+    uv run python experimentos/correr_birnn.py --prueba                                        # prueba a escala chica
 
 - Retoma: las corridas ya terminadas (tienen `f1_por_clase.csv`) no se repiten; si se corta, se vuelve a lanzar igual.
 - Antes de cada corrida espera a que no haya otro `scripts/rnn.py` usando la GPU (otra sesión, por ejemplo).
@@ -62,10 +62,10 @@ def puntaje(nombre, ultima=False):
     return float(h["val_f1_promedio"].iloc[-1] if ultima else h["val_f1_promedio"].max())
 
 
-def correr(nombre, cfg, a, estado, epocas=15, paciencia=3, plateau=True, ultima=False):
+def correr(nombre, cfg, a, estado, epocas=15, paciencia=3, ultima=False):
     """Corre (o retoma) una corrida y devuelve su F1 promedio en val."""
     nombre = a.prefijo + nombre
-    pedida = {**cfg, "epocas": a.epocas or epocas, "paciencia": paciencia, "escala": a.escala, "sin_plateau": not plateau}
+    pedida = {**cfg, "epocas": a.epocas or epocas, "paciencia": paciencia, "escala": a.escala}
     if (RESULTADOS / nombre / "f1_por_clase.csv").exists():
         guardada = json.loads((RESULTADOS / nombre / "config.json").read_text())
         distinta = {c: (guardada.get(c), v) for c, v in pedida.items() if guardada.get(c) != v}
@@ -77,15 +77,13 @@ def correr(nombre, cfg, a, estado, epocas=15, paciencia=3, plateau=True, ultima=
         log(f"{nombre}: ya estaba (F1 {f1:.4f})")
     else:
         esperar_gpu(a.esperar)
-        cmd = [sys.executable, str(RNN), "--nombre", nombre, "--epocas", str(a.epocas or epocas),
+        cmd = [sys.executable, "-u", str(RNN), "--nombre", nombre, "--epocas", str(a.epocas or epocas),
                "--paciencia", str(paciencia), "--escala", str(a.escala),
                "--h", str(cfg["h"]), "--capas", str(cfg["capas"]), "--proyeccion", str(cfg["proyeccion"]),
                "--cabezas", cfg["cabezas"], "--dropout", str(cfg["dropout"]), "--k", str(cfg["k"]),
                "--alfa", str(cfg["alfa"]), "--lr", str(cfg["lr"]), "--weight-decay", str(cfg["weight_decay"]), "--notas", f"biRNN {nombre}"]
         if cfg["bidireccional"]:
             cmd.append("--bidireccional")
-        if not plateau:
-            cmd.append("--sin-plateau")
         (RESULTADOS / nombre).mkdir(parents=True, exist_ok=True)
         log(f"{nombre}: empieza · {json.dumps(cfg)}")
         t0 = time.time()
@@ -114,7 +112,7 @@ def probar(nombre, cambio, mejor, a, estado):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--prueba", action="store_true", help="escala 2 %, 1 época, prefijo prueba_ y todas las corridas")
+    ap.add_argument("--prueba", action="store_true", help="escala 2 %%, 1 época, prefijo prueba_ y todas las corridas")
     ap.add_argument("--no-esperar", dest="esperar", action="store_false", help="no esperar a que se libere la GPU")
     a = ap.parse_args()
     a.prefijo, a.escala, a.epocas, a.todas = ("prueba_", 0.02, 1, True) if a.prueba else ("", 1.0, None, False)
@@ -125,8 +123,8 @@ def main():
     estado.update(corridas=estado.get("corridas", {}), pasos=[])
     t0 = time.time()
 
-    # B0: learning rate, 3 épocas sin early stopping ni plateau; se elige por el F1 de la última época
-    f1_lr = {lr: correr(f"B0_lr{lr:g}", {**BASE, "lr": lr}, a, estado, epocas=3, paciencia=0, plateau=False,
+    # B0: learning rate, 3 épocas sin early stopping; se elige por el F1 de la última época
+    f1_lr = {lr: correr(f"B0_lr{lr:g}", {**BASE, "lr": lr}, a, estado, epocas=3, paciencia=0,
                         ultima=True) for lr in (3e-4, 1e-3, 3e-3, 1e-2)}
     lr = max(f1_lr, key=f1_lr.get)
     log(f"B0: lr elegido {lr:g} ({f1_lr})")

@@ -1,3 +1,0 @@
-corrida,h,dropout,lr_emb,parametros,mejor_epoca,epocas,completo_ini,completo_fin,completo_cap,completo_promedio,comun_ini,comun_fin,comun_cap,comun_promedio,f1_abre,f1_coma,f1_punto,f1_cierra,min_por_epoca
-birnn_3capas_coma1.5_preg1.5_h512_drop04,512,0.4,0.0,17860618,7,15,0.8537,0.7641,0.8567,0.8248,0.8494,0.7624,0.8402,0.8174,0.711,0.63,0.7907,0.6622,2.9
-prueba_birnn_3capas_coma1.5_preg1.5_h512_drop04_emb1e-4,512,0.4,0.0001,17860618,1,1,0.4966,0.2294,0.2516,0.3258,0.4965,0.2293,0.2513,0.3257,0.0,0.0,0.0002,0.0,0.4

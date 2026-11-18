@@ -1,6 +1,6 @@
 # TP II — Búsqueda de hiperparámetros de los modelos clásicos (a.i y a.ii)
 
-Código: `scripts/barrido_rf.py` (el protocolo, **única fuente**) y `scripts/rf.py --barrido` (lo aplica a cada modelo).
+Código: `src/tp2/barrido_rf.py` (el protocolo, **única fuente**) y `scripts/rf.py --barrido` (lo aplica a cada modelo).
 Todas las corridas: `scripts/correr_rf.py`. Artefactos: `resultados/rf_ai/embeddings_hp/`,
 `resultados/rf_aii/A1hp_forma/` y `resultados/rf_aii/A2hp_forma_tokens/`, cada uno con su `barrido.csv` (el F1 en val
 de cada candidato, en cada tarea y en cada etapa).

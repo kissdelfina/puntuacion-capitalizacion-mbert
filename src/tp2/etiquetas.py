@@ -1,24 +1,15 @@
-"""Etiquetas por palabra: puntuación inicial, puntuación final y capitalización.
+"""Etiquetas por palabra (puntuación inicial, puntuación final y capitalización) a partir del texto limpio.
 
-Mismas reglas que el notebook de análisis exploratorio (`analisis_distribucion_clases.ipynb`), en un solo lugar
-para que el análisis, el armado de instancias y el entrenamiento usen exactamente lo mismo.
-
-El texto limpio (nivel 1) conserva los signos originales; el mapeo de los signos fuera del esquema
-(`!` -> `.`, `;` -> nada, ...) se aplica acá, al etiquetar. Los `...` dependen del contexto (ver `suspensivos`).
-
-Signos dentro de una palabra (ver docs/plan_datos.md, "Signos dentro de las palabras"):
-- entre dos letras, una racha de signos con al menos uno de puntuación (`. , ; : ? ! ¿ ¡ …`) separa palabras: lo que
-  cierra queda en la anterior y lo que abre (`¿ ¡ ( « “`...) pasa a la siguiente. 'EE.UU.' -> 'ee' (.) 'uu' (.),
-  'cosa...que' -> 'cosa' (regla de los '...') 'que', 'tarea.-Sí' -> 'tarea' (.) 'sí', 'p-¿qué' -> 'p' '¿qué'. Los
-  guiones, apóstrofos y barras solos no cortan ('coca-cola', "o'neill", 'y/o');
-- entre dos dígitos el punto pasa a coma en la entrada del modelo y no lleva etiqueta: '40.000' -> '40,000'.
+El texto limpio conserva los signos originales; el mapeo de los que no están en el esquema (`!`, `;`, ...) se aplica
+al etiquetar. Las reglas para los signos dentro de una palabra están en docs/plan_datos.md.
 """
 import re
-from collections import Counter
+
+from tp2.filtros import INVISIBLES
 
 CLASES_INI = ["vacío", "¿"]
 CLASES_FIN = ["vacío", ",", ".", "?"]
-CLASES_CAP = [0, 1, 2, 3]   # 0 minúscula · 1 inicial · 2 mixta (iPhone, McDonald's) · 3 todo mayúscula
+CLASES_CAP = [0, 1, 2, 3]   # 0 minúscula, 1 inicial, 2 mixta (iPhone, McDonald's), 3 todo mayúscula
 SIGNOS_ESQUEMA = {"¿", ",", ".", "?"}
 PRIORIDAD_FIN = ["?", ".", ","]   # si una palabra pide más de un cierre ('dijo?.'), gana el primero
 
@@ -36,7 +27,6 @@ _PARTES = re.compile(r"^([\W_]*)(.*?)([\W_]*)$", re.S)
 # racha de signos entre dos letras con al menos un signo de puntuación: 'EE.UU', 'cosa...que', 'tarea.-sí', 'p-¿qué'
 _CORTE_ENTRE_LETRAS = re.compile(r"(?<=[^\W\d_])([^\w\s]*[.,;:?!¿¡…][^\w\s]*)(?=[^\W\d_])")
 _PUNTO_ENTRE_DIGITOS = re.compile(r"(?<=\d)\.(?=\d)")                 # '40.000', '3.5'
-_INVISIBLES = re.compile("[­​-‏⁠﻿]")       # guion blando, ancho cero (el tokenizador los ignora)
 
 
 def signos(s):
@@ -147,7 +137,7 @@ def etiquetar(texto, mapeo=MAPEO):
     tiene que predecir. El texto de entrada del test es ' '.join(p for p, *_ in etiquetar(texto)).
     En los números el punto interno pasa a coma ('40.000' -> '40,000'). Se sacan los caracteres invisibles de formato
     (guion blando 'lla\\xadnura' -> 'llanura')."""
-    out, palabras = [], segmentar(_INVISIBLES.sub("", texto))
+    out, palabras = [], segmentar(INVISIBLES.sub("", texto))
     for k, (pre, nucleo, suf) in enumerate(palabras):
         siguiente = palabras[k + 1][1] if k + 1 < len(palabras) else None
         ini, fin = etiquetas_palabra(pre, suf, mapeo, nucleo, siguiente)

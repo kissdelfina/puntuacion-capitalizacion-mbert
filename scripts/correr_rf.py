@@ -7,19 +7,17 @@
 - Retoma: las corridas ya terminadas (tienen `f1_por_clase.csv`) no se repiten; con --rehacer, sí. Los barridos
   cortados a la mitad siguen desde su `barrido.csv`.
 - a.ii: A0 (piso), A1 (10 atributos de forma), A2 (+ n_tokens, el modelo reportado) y las dos con búsqueda de
-  hiperparámetros. a.i: la base y la de búsqueda. Mismo protocolo de búsqueda para los dos (scripts/barrido_rf.py).
+  hiperparámetros. a.i: la base y la de búsqueda. Mismo protocolo de búsqueda para los dos (src/tp2/barrido_rf.py).
 """
 import argparse
 import subprocess
 import sys
-import time
-from pathlib import Path
 
-RAIZ = Path(__file__).resolve().parents[1]
+from tp2.rf import RAIZ, RESULTADOS, log
+
 RF = RAIZ / "scripts" / "rf.py"
-RESULTADOS = {"a.i": RAIZ / "resultados" / "rf_ai", "a.ii": RAIZ / "resultados" / "rf_aii"}
 
-HP = "con búsqueda de hiperparámetros (scripts/barrido_rf.py: 21 candidatos, el mejor de cada tarea por F1 en val)"
+HP = "con búsqueda de hiperparámetros (src/tp2/barrido_rf.py: 21 candidatos, el mejor de cada tarea por F1 en val)"
 CORRIDAS = [
     # (modelo, nombre, argumentos, notas)
     ("a.ii", "A0_mayoritaria", ["--mayoritaria"], ""),
@@ -31,10 +29,6 @@ CORRIDAS = [
     ("a.i", "embeddings", ["--analisis"], "a.i: promedio de embeddings de mBERT, configuración base"),
     ("a.i", "embeddings_hp", ["--barrido"], f"a.i {HP}"),
 ]
-
-
-def log(msg):
-    print(f"[{time.strftime('%H:%M:%S')}] {msg}", flush=True)
 
 
 def main():

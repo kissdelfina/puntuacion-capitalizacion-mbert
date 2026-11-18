@@ -1,7 +1,7 @@
 """Segunda cadena de la RNN bidireccional (docs/plan_biRNN.md, B8–B9): más regularización y 3 capas regularizadas,
-partiendo de B6b. Misma lógica que scripts/correr_birnn.py (retoma, espera la GPU, cada cambio se queda solo si mejora).
+partiendo de B6b. Misma lógica que experimentos/correr_birnn.py (retoma, espera la GPU, cada cambio se queda solo si mejora).
 
-    nohup uv run python scripts/correr_birnn_reg.py > resultados/rnn/birnn_reg_log.txt 2>&1 &
+    nohup uv run python experimentos/correr_birnn_reg.py > resultados/rnn/birnn_reg_log.txt 2>&1 &
 
 Estado: resultados/rnn/birnn_reg_estado.json.
 """
@@ -14,7 +14,7 @@ import correr_birnn as cb
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--prueba", action="store_true", help="escala 2 %, 1 época, prefijo prueba_ y todas las corridas")
+    ap.add_argument("--prueba", action="store_true", help="escala 2 %%, 1 época, prefijo prueba_ y todas las corridas")
     ap.add_argument("--no-esperar", dest="esperar", action="store_false")
     a = ap.parse_args()
     a.prefijo, a.escala, a.epocas, a.todas = ("prueba_", 0.02, 1, True) if a.prueba else ("", 1.0, None, False)

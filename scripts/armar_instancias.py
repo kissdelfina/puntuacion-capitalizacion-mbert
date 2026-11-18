@@ -1,41 +1,26 @@
-"""Nivel 2 del dataset: ventanas de texto corrido, divididas en train/val/test (ver docs/plan_datos.md).
+"""Nivel 2 del dataset: ventanas de 20 a 60 palabras de texto corrido, divididas en train, val y test.
 
-    python scripts/armar_instancias.py                    # todos los corpus
-    python scripts/armar_instancias.py --escala 0.05      # prueba rápida (5 % de los documentos y de las cuotas)
+    uv run python scripts/armar_instancias.py                  # todos los corpus
+    uv run python scripts/armar_instancias.py --escala 0.05    # prueba rápida
 
-Entrada: data/processed/limpio/{corpus}.jsonl (nivel 1).
-Salida en data/processed/instancias/:
-    {train,val,test}.parquet -> una fila por ventana: id, corpus, doc_id, grupo, split, texto (original, con signos y
-                                mayúsculas), entrada (minúscula y sin signos), n_palabras, n_preguntas, n_aperturas,
-                                tiene_pregunta, cortada, patron
-    manifest.json            -> configuración, conteos por corpus y split, avisos
-
-Pasos:
-1. split por grupo: crc32(grupo) % 100 -> 0-69 train, 70-84 val, 85-99 test (estable al regenerar);
-2. ventanas de 20-60 palabras sobre el texto corrido de cada documento, sin solaparse y sin perder palabras: el borde
-   cae en un fin de oración, salvo en ~8 % de los bordes, que caen a mitad de oración (lo que queda de la oración pasa
-   a la ventana siguiente). El resto final de menos de 20 palabras se descarta;
-3. duplicados: hash de la entrada; se sacan los repetidos dentro de cada split y de val/test los que están en train;
-4. train por corpus: cuota = peso x 25 M de palabras, primero las ventanas con pregunta (hasta el 50 % de la cuota) y
-   el resto al azar; val y test: todas sus ventanas (distribución natural).
+Lee data/processed/limpio/{corpus}.jsonl y escribe data/processed/instancias/{train,val,test}.parquet y
+manifest.json. La división por grupo, el armado de ventanas, los duplicados y las cuotas de train se explican en
+docs/plan_datos.md.
 """
 import argparse
 import bisect
 import hashlib
 import json
 import random
-import sys
 import time
 import zlib
-from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).parent))
-import etiquetas as E  # noqa: E402
-from limpiar import PESOS, PRESUPUESTO_TRAIN, SEED  # noqa: E402
+from tp2 import etiquetas as E
+from tp2.datos import PESOS, PRESUPUESTO_TRAIN, SEED
 
 RAIZ = Path(__file__).resolve().parents[1]
 LIMPIO = RAIZ / "data" / "processed" / "limpio"
@@ -199,7 +184,7 @@ def main(corpora, escala, procesos):
         m["duplicados_sacados"] = {s: int(sacadas.get((c, s), 0)) for s in SPLITS}
         manifest["corpus"][c] = m
         print(f"  {c}: train {m['train']['palabras']:,} palabras ({m['pool_train']['pct_ventanas_con_pregunta']} % "
-              f"-> {m['train']['pct_ventanas_con_pregunta']} % con pregunta) · val {m['val']['palabras']:,} · "
+              f"-> {m['train']['pct_ventanas_con_pregunta']} % con pregunta), val {m['val']['palabras']:,}, "
               f"test {m['test']['palabras']:,}", flush=True)
 
     final = pd.concat(elegidas, ignore_index=True)
@@ -212,7 +197,7 @@ def main(corpora, escala, procesos):
     for a in manifest["avisos"]:
         print(f"AVISO: {a}")
     print(f"Listo en {time.time() - t0:.0f}s: " +
-          " · ".join(f"{s} {manifest[s]['ventanas']:,} ventanas / {manifest[s]['palabras']:,} palabras" for s in SPLITS))
+          ", ".join(f"{s} {manifest[s]['ventanas']:,} ventanas / {manifest[s]['palabras']:,} palabras" for s in SPLITS))
 
 
 if __name__ == "__main__":

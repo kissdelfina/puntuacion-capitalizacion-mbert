@@ -20,7 +20,7 @@ con a.ii: `docs/barrido_RF.md`.
 
 Sin búsqueda de hiperparámetros; con la búsqueda, a.i 0,544 y a.ii 0,445. Las tres se miden igual: F1 macro a nivel
 palabra (2 / 4 / 4 clases) sobre el **conjunto común de val** (las 203.287 palabras de
-`data/processed/rf/val_palabras.parquet`), con `scripts/metricas.py`. **El test no se toca**: esa pasada se hace una
+`data/processed/rf/val_palabras.parquet`), con `src/tp2/metricas.py`. **El test no se toca**: esa pasada se hace una
 sola vez, al final y para los cuatro modelos a la vez, cuando el grupo lo coordine.
 
 ## 2. Datos
@@ -67,7 +67,7 @@ priors (convención de `metricas.py`).
 
 - **Base** (corrida `embeddings`, la del notebook): `n_estimators=100`, `max_depth=20`, `min_samples_split=5`,
   `random_state=2026`, `n_jobs=-1`. Elegida a ojo. Es también la base de a.ii.
-- **Con búsqueda de hiperparámetros** (corrida `embeddings_hp`): el protocolo común de `scripts/barrido_rf.py`, el
+- **Con búsqueda de hiperparámetros** (corrida `embeddings_hp`): el protocolo común de `src/tp2/barrido_rf.py`, el
   mismo que a.ii: 21 candidatos (la base + 20 sorteados de `max_depth`, `min_samples_leaf`, `max_features` y
   `class_weight`), etapa 1 con 100 mil palabras, etapa 2 con las 500 mil para los 3 mejores de cada tarea más la
   base, elección por F1 en val. Detalle en `docs/barrido_RF.md`. Es lo más caro del modelo: ~1 h 15 min en CPU,
@@ -88,7 +88,7 @@ F1 por corpus en `resultados/rf_ai/<corrida>/`; la de búsqueda guarda además `
 
 ## 7. Evaluación y análisis
 
-Todo con `scripts/metricas.py`. Para el póster:
+Todo con `src/tp2/metricas.py`. Para el póster:
 
 - **Comparación clase por clase con a.ii**: dónde gana cada representación (`docs/resultados_RF_ai.md`).
 - **Curva de aprendizaje** (10 mil → 500 mil palabras, del notebook): a diferencia de a.ii, `cap` sigue creciendo.
@@ -103,7 +103,7 @@ Todo con `scripts/metricas.py`. Para el póster:
 | `notebooks/modelo-a-i.ipynb` | la versión original: entrenamiento, evaluación, confusión, errores y curva de aprendizaje |
 | `scripts/rf.py` | el modelo (a.i y a.ii): entrena, evalúa, guarda artefactos, registra; `--barrido`, `--analisis` |
 | `scripts/correr_rf.py` | corre en cadena las corridas de a.i y a.ii |
-| `scripts/barrido_rf.py` | **única fuente** del protocolo de búsqueda de hiperparámetros, común a a.i y a.ii |
+| `src/tp2/barrido_rf.py` | **única fuente** del protocolo de búsqueda de hiperparámetros, común a a.i y a.ii |
 | `docs/plan_RF_ai.md` | este plan |
 | `docs/resultados_RF_ai.md` | tabla de corridas y conclusiones |
 | `docs/barrido_RF.md` | protocolo y resultados de la búsqueda de hiperparámetros de a.i y a.ii |
@@ -111,7 +111,7 @@ Todo con `scripts/metricas.py`. Para el póster:
 
 ## 9. Lo que falta para el entregable final
 
-- **CSV de predicciones** para el test de la cátedra: `scripts/csv_catedra.py` ya da, por palabra, las filas de sus
+- **CSV de predicciones** para el test de la cátedra: `src/tp2/csv_catedra.py` ya da, por palabra, las filas de sus
   tokens, que es lo que a.i necesita para promediar los embeddings. Falta conectarlo con el modelo.
 - **Pasada de test coordinada con el grupo**, una sola vez y para los cuatro modelos.
 

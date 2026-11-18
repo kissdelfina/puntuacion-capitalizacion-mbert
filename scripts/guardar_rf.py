@@ -1,37 +1,25 @@
-"""Guarda los Random Forest ganadores de una corrida con búsqueda de hiperparámetros, para usarlos fuera del TP
-(por ejemplo, en la página web de prueba).
-
-    uv run python scripts/guardar_rf.py                         # a.i embeddings_hp (el modelo del póster)
-    uv run python scripts/guardar_rf.py --modelo a.ii --nombre A2hp_forma_tokens
-
-rf.py no guarda los bosques (pesan cientos de MB). Este script los reentrena con los hiperparámetros ganadores de
-resultados/{rf_ai,rf_aii}/{nombre}/config.json y las mismas 500 mil palabras de train. Con random_state fijo salen
-idénticos a los de la búsqueda: se verifica que el F1 en val coincida con el del config antes de guardar.
-
-Salida en data/modelos/rf_{ai,aii}_{nombre}/:
-    {ini,fin,cap}.joblib   un RandomForestClassifier por tarea (cargar con joblib.load; misma versión de sklearn)
-    info.json              entrada, clases de cada tarea, hiperparámetros, F1 en val y versiones
-"""
+# Guarda los RF ganadores de una corrida con --barrido en data/modelos/rf_{ai,aii}_<nombre>/.
+# rf.py no los guarda porque pesan cientos de MB: acá se reentrenan con los hiperparámetros de su config.json
+# (random_state es fijo, así que salen iguales) y se chequea que den el mismo F1 en val.
+#   uv run python scripts/guardar_rf.py --modelo a.ii --nombre A2hp_forma_tokens
 import argparse
 import json
 import sys
 import time
-from pathlib import Path
 
 import joblib
 import numpy as np
 import sklearn
 from sklearn.ensemble import RandomForestClassifier
 
-sys.path.insert(0, str(Path(__file__).parent))
-import metricas as M  # noqa: E402
-import rf  # noqa: E402
+from tp2 import metricas as M
+from tp2 import rf
 
 DESTINO = rf.RAIZ / "data" / "modelos"
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser()
     ap.add_argument("--modelo", default="a.i", choices=["a.i", "a.ii"])
     ap.add_argument("--nombre", default="embeddings_hp")
     a = ap.parse_args()
@@ -51,18 +39,18 @@ def main():
         esperado = config["f1"][tarea]
         if not np.isclose(f1[tarea], esperado, atol=1e-9):
             raise SystemExit(f"{tarea}: F1 {f1[tarea]:.6f} distinto del de la búsqueda ({esperado:.6f}); no se guarda")
-        modelo.set_params(n_jobs=1)          # para servir de a una frase, sin abrir procesos
+        modelo.set_params(n_jobs=1)  # para predecir de a una frase sin abrir procesos
         joblib.dump(modelo, d / f"{tarea}.joblib", compress=3)
         mb = (d / f"{tarea}.joblib").stat().st_size / 1e6
-        rf.log(f"{tarea}: F1 {f1[tarea]:.4f} (igual al de la búsqueda) · {time.time() - t0:.0f} s · {mb:.0f} MB")
+        rf.log(f"{tarea}: F1 {f1[tarea]:.4f} (igual al de la búsqueda), {time.time() - t0:.0f} s, {mb:.0f} MB")
 
     info = {
         "modelo": a.modelo, "corrida": a.nombre,
         "entrada": config["entrada"],
         "como_armar_la_entrada": ("promedio de las filas de mbert_word_embeddings.npy (tabla de embeddings de entrada "
                                   "de bert-base-multilingual-cased) de los subtokens de cada palabra, float32 (N, 768)"
-                                  if a.modelo == "a.i" else "scripts/atributos.py: atributos(palabras, n_tokens)"),
-        "clases": {t: c for t, c in M.CLASES.items()},
+                                  if a.modelo == "a.i" else "src/tp2/atributos.py: atributos(palabras, n_tokens)"),
+        "clases": dict(M.CLASES),
         "salida": "predict() da el índice de la clase; ini y cap del primer token, fin del último",
         "parametros_por_tarea": params,
         "f1_val": {**f1, "promedio": float(np.mean(list(f1.values())))},

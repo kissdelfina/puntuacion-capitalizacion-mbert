@@ -2,7 +2,7 @@
 
 Plan: `docs/plan_RF_ai.md`. Código: `notebooks/modelo-a-i.ipynb` y `scripts/rf.py --modelo a.i` (las dos corridas:
 `scripts/correr_rf.py --modelo a.i`). Datos: el dataset del RF (`scripts/armar_rf.py`, las mismas filas que a.ii).
-Evaluación: F1 macro a nivel palabra con `scripts/metricas.py`, sobre el conjunto común de val (203.287 palabras).
+Evaluación: F1 macro a nivel palabra con `src/tp2/metricas.py`, sobre el conjunto común de val (203.287 palabras).
 Artefactos: `resultados/rf_ai/`.
 
 ## Resumen
@@ -51,7 +51,7 @@ F1 de cada clase en val. a.i y a.ii sin búsqueda; la columna "a.i hp" es `embed
 
 ## Búsqueda de hiperparámetros
 
-Protocolo común con a.ii (`scripts/barrido_rf.py`; detalle en `docs/barrido_RF.md`).
+Protocolo común con a.ii (`src/tp2/barrido_rf.py`; detalle en `docs/barrido_RF.md`).
 
 | Tarea | Ganador | F1 base | F1 ganador |
 | --- | --- | --- | --- |
@@ -140,5 +140,5 @@ Configuración base; completo en `resultados/rf_ai/embeddings/errores.txt` (igua
 ## Pendientes
 
 - Definir con el grupo qué par va al póster: sin ajustar (`embeddings` y A2) o ajustados (`embeddings_hp` y A2hp).
-- CSV de predicciones para el test de la cátedra (`scripts/csv_catedra.py` ya da los tokens de cada palabra; falta
+- CSV de predicciones para el test de la cátedra (`src/tp2/csv_catedra.py` ya da los tokens de cada palabra; falta
   conectarlo con el modelo) y la pasada de test, coordinada con el grupo.

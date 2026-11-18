@@ -18,7 +18,7 @@ al notebook `notebooks/modelo-a-ii.ipynb` con el mismo formato que las RNN (`scr
 | c BiRNN `B9_capas3` (hecho) | secuencia de embeddings | 0,851 | 0,769 | 0,847 | 0,822 |
 
 Sin búsqueda de hiperparámetros; con la búsqueda (`docs/barrido_RF.md`), a.i 0,544 y a.ii 0,445. Las tres se miden igual: F1 macro a nivel palabra (2 / 4 / 4 clases) sobre el **conjunto común de val** (las ~203 mil
-palabras de `data/processed/rf/val_palabras.parquet`), con `scripts/metricas.py`. **El test no se toca**: ningún
+palabras de `data/processed/rf/val_palabras.parquet`), con `src/tp2/metricas.py`. **El test no se toca**: ningún
 modelo del grupo se evaluó ahí todavía, y esa pasada se hace una sola vez, al final y para los cuatro modelos a la
 vez, cuando el grupo lo coordine.
 
@@ -143,7 +143,7 @@ la comparación mide los atributos y nada más. Predicción = `argmax`, sin corr
 
 **Con búsqueda de hiperparámetros** (corridas A1hp y A2hp), con **el mismo protocolo que a.i**, para que la
 comparación entre los dos siga midiendo "embeddings contra atributos a mano" y no "uno está ajustado y el otro no".
-El protocolo está en `scripts/barrido_rf.py` y se explica en `docs/barrido_RF.md`: 21 candidatos (la base más 20
+El protocolo está en `src/tp2/barrido_rf.py` y se explica en `docs/barrido_RF.md`: 21 candidatos (la base más 20
 sorteados de `max_depth`, `min_samples_leaf`, `max_features` y `class_weight`), una primera etapa con 100 mil palabras
 de train, una segunda con todo train para los 3 mejores de cada tarea más la base, y elección por F1 macro en val.
 Con 11 atributos cada modelo tarda ~10 s, así que cada barrido de a.ii lleva ~2 minutos.
@@ -171,7 +171,7 @@ además `barrido.csv` (el F1 de cada candidato en cada etapa) y las de `--analis
 
 ## 7. Evaluación y análisis
 
-Todo con `scripts/metricas.py`: `f1_tareas`, `f1_por_clase`, `reporte`, `matrices_confusion`, `por_grupo` (por
+Todo con `src/tp2/metricas.py`: `f1_tareas`, `f1_por_clase`, `reporte`, `matrices_confusion`, `por_grupo` (por
 corpus) y `registrar`. Para el póster, además:
 
 - **Comparación por clase contra a.i**: dónde gana cada uno. Hipótesis medible: a.ii gana en `cap 2`, `cap 3` y
@@ -188,10 +188,10 @@ corpus) y `registrar`. Para el póster, además:
 
 | Archivo | Qué es |
 | --- | --- |
-| `scripts/atributos.py` | **única fuente de los atributos**: `atributos(palabras, n_tokens=None)` → DataFrame de 10 u 11 columnas, y `python scripts/atributos.py` corre sus pruebas (al estilo de `etiquetas.py` y `metricas.py`) |
+| `src/tp2/atributos.py` | **única fuente de los atributos**: `atributos(palabras, n_tokens=None)` → DataFrame de 10 u 11 columnas |
 | `scripts/rf.py` | **el modelo** (a.i y a.ii): entrena, evalúa, guarda artefactos, registra; `--barrido`, `--analisis` |
 | `scripts/correr_rf.py` | corre en cadena las corridas de a.i y a.ii (retoma las terminadas) |
-| `scripts/barrido_rf.py` | **única fuente** del protocolo de búsqueda de hiperparámetros, común a a.i y a.ii |
+| `src/tp2/barrido_rf.py` | **única fuente** del protocolo de búsqueda de hiperparámetros, común a a.i y a.ii |
 | `notebooks/modelo-a-ii.ipynb` | la versión original en notebook (A0–A2, sin búsqueda); reemplazada por `scripts/rf.py` |
 | `docs/barrido_RF.md` | protocolo y resultados de la búsqueda de hiperparámetros de a.i y a.ii |
 | `docs/plan_RF_aii.md` | este plan |

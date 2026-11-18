@@ -14,7 +14,9 @@ Todas las tandas en orden cronológico (13 al 15/11). Cada tanda tiene su script
 - Ruido de semilla: ~0,0015–0,002 en la BiRNN (ver tanda 1). Diferencias más chicas que eso no alcanzan solas para
   decidir; cuentan si son parte de una tendencia.
 - \* En las corridas anteriores al 14/11 el F1 por clase sale del `mejor.pt`, que se elegía con el conjunto común y
-  puede ser de otra época que la de la fila. `scripts/reelegir_epoca.py` lo corrige (todavía no se corrió en venus).
+  puede ser de otra época que la de la fila. `scripts/reelegir_epoca.py` lo corregía, pero no se llegó a correr y se
+  sacó en la limpieza del 16/11 (queda en el historial de git, commit 87e5887). Las columnas de F1 por tarea de
+  todas las tablas sí son de la mejor época por todo val, porque salen de `historial.csv`.
 
 ---
 
@@ -43,7 +45,7 @@ nueva: último token en la RNN, promedio de los tokens en la BiRNN) y `2026_11_1
 - Más capas ayudan, con rendimientos decrecientes (BiRNN: +0,022 de 1 a 2 capas, +0,005 de 2 a 3).
 - El dropout solo sirve con varias capas. Sin dropout, la BiRNN de 2 y 3 capas tiene su mejor época en la 6 y
   después overfittea.
-- La RNN de 3 capas con dropout 0 y con 0,2 dan lo mismo; en la demo se usa `rnn_3capas` (0,2).
+- La RNN de 3 capas con dropout 0 y con 0,2 dan lo mismo; nos quedamos con `rnn_3capas` (0,2).
 - **Ruido de semilla:** `birnn_2capas` con semilla 2027 dio fin 0,7442 vs. 0,7461 e ini 0,8448 vs. 0,8444. (Esa
   corrida es de antes de la regla de cap nueva: su cap no es comparable.)
 
@@ -105,7 +107,7 @@ de fin frente a la de ini y cap.
 | 2 | 9 | 0,8500 | 0,7595 | 0,8497 | 0,8197 |
 
 - fin sube apenas y cap baja más: la LSTM compartida reparte su capacidad entre tareas. Se queda λ 1.
-- El barrido fino (1,05, 1,10, 1,15; `2026_11_14-lambda_fin_fino.sh`) quedó armado pero no se corrió.
+- El barrido fino (1,05, 1,10, 1,15) quedó armado pero no se corrió; el script se sacó en la limpieza del 16/11.
 
 ## Tanda 6 — Tamaño de la representación h (14/11)
 
@@ -151,7 +153,7 @@ Scripts: `2026_11_15-h512_dropout.sh` (0,3 y 0,4) y `2026_11_15-h512_dropout_alt
 
 ## Relación con la serie B (`docs/resultados_biRNN.md`)
 
-La serie B0–B9 (cadenas `scripts/correr_birnn.py` y `correr_birnn_reg.py`) exploró la BiRNN con **otra
+La serie B0–B9 (cadenas `experimentos/correr_birnn.py` y `correr_birnn_reg.py`) exploró la BiRNN con **otra
 optimización**: lr 1e-2, weight decay 1e-2–3e-2, plateau y early stopping. Su mejor modelo, `B9_capas3` (3 × 256,
 dropout 0,2, wd 3e-2, lr 1e-2), dio **0,822 en el conjunto común**. Las tandas de este documento usan lr 1e-3 y
 weight decay 1e-4, y el mejor da **0,8174 en el conjunto común** (0,8248 en todo val). No son del todo comparables:

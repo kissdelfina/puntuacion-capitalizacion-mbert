@@ -7,11 +7,9 @@ import html
 import re
 import unicodedata
 
-import ftfy  # pip install ftfy
+import ftfy
 
-# ---------------------------------------------------------------------------------------------
 # Comunes a todos los corpus
-# ---------------------------------------------------------------------------------------------
 CIERRE = r",.;:?!)\]»"
 APERTURA = r"¿¡(\[«"
 LETRA = r"[^\W\d_]"
@@ -30,13 +28,14 @@ FIN_ORACION = re.compile(rf"[?!]+[.]*|{_NO_ABREV}\.+(?=\s+[{MAYUS}¿¡\"“«\-�
 # decodificado dos veces ('canciÃ³n', 'â€œ'). `ftfy` se corre solo en esas líneas (es lento) y antes de colapsar
 # espacios: '\x85' cuenta como espacio y se perderían los '…'.
 _MOJIBAKE = re.compile(r"[\x80-\x9f]|[ÃÂ][\x80-\xbf]|â€")
+INVISIBLES = re.compile("[\u00ad\u200b-\u200f\u2060\ufeff]")   # guion blando y caracteres de ancho cero
 
 
 def normalizar(s):
     """Arregla el mojibake (ftfy), saca caracteres invisibles (guion blando, ancho cero), NFC y espacios colapsados."""
     if _MOJIBAKE.search(s):
         s = ftfy.fix_text(s, uncurl_quotes=False)
-    s = re.sub("[­​-‏⁠﻿]", "", s)
+    s = INVISIBLES.sub("", s)
     return re.sub(r"\s+", " ", unicodedata.normalize("NFC", s)).strip()
 
 
@@ -101,9 +100,7 @@ def tiene_letras(s):
     return s if re.search(LETRA, s) else None
 
 
-# ---------------------------------------------------------------------------------------------
 # OpenSubtitles
-# ---------------------------------------------------------------------------------------------
 _CREDITOS = re.compile(r"(?i)subt[ií]tul|traducci[oó]n|traducido|sincroniza|resync|opensubtitles|"
                        r"www\.|https?://|\.com\b|\.es\b|\.org\b|\baddic7ed\b|\bsubs\b")
 _MUSICA = re.compile(r"[♪♫#]|^\s*\*|\*\s*$")
@@ -182,9 +179,7 @@ PASOS_OS_ORACION = [
 ]
 
 
-# ---------------------------------------------------------------------------------------------
 # Corpus de prosa (TED, ln, Europarl, GlobalVoices, NewsCommentary, all_wikis)
-# ---------------------------------------------------------------------------------------------
 def sacar_entidades(s):
     """'&quot;' -> '"' (Europarl, NewsCommentary)."""
     return html.unescape(s) if "&" in s else s

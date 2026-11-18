@@ -76,7 +76,7 @@ flowchart TB
 | B9 | 3 capas regularizadas | **3** × 256 | — | lineales | mejor | B2b perdió sin dropout (sin dropout entre capas) |
 | B7a–c | Una sola tarea | mejor | mejor | mejor | mejor | λ = (1,0,0) · (0,1,0) · (0,0,1): ¿conviene compartir pesos? |
 
-- "Mejor" = mayor F1 promedio en val (conjunto común, `metricas.en_muestra_rf`).
+- "Mejor" = mayor F1 promedio en val (conjunto común, `rnn.indices_muestra_rf`).
 - B0 sin early stopping ni `ReduceLROnPlateau`; se elige el lr con mejor F1 en la época 3.
 - B2–B6: cada cambio se queda solo si mejora el F1 promedio de la mejor hasta ese momento; si no, se descarta y la
   corrida siguiente parte de la configuración anterior. B2b (3 capas) solo corre si B2a (2 capas) mejora.
@@ -107,10 +107,10 @@ En el worktree `.claude/worktrees/birnn` (rama `tp2-birnn`; `data/processed` y `
 - `scripts/rnn.py`: `--bidireccional` (con `pack_padded_sequence`: la dirección hacia atrás no lee el padding; las
   cabezas reciben 2h), `--proyeccion D` (`Linear(768, D)` + `LayerNorm`; 0 = sin proyección) y
   `--cabezas {lineal,mlp}`. Verificado: la salida de una ventana no cambia si va sola o en un batch con padding.
-- `scripts/correr_birnn.py`: corre B0–B6c en cadena, sin intervención, eligiendo la mejor configuración en cada paso:
+- `experimentos/correr_birnn.py`: corre B0–B6c en cadena, sin intervención, eligiendo la mejor configuración en cada paso:
 
   ```bash
-  nohup uv run python scripts/correr_birnn.py > resultados/rnn/birnn_log.txt 2>&1 &
+  nohup uv run python experimentos/correr_birnn.py > resultados/rnn/birnn_log.txt 2>&1 &
   ```
 
   - Retoma: una corrida terminada no se repite si su `config.json` coincide con la pedida (si cambió un paso anterior,
@@ -118,6 +118,6 @@ En el worktree `.claude/worktrees/birnn` (rama `tp2-birnn`; `data/processed` y `
   - Antes de cada corrida espera a que no haya otro `scripts/rnn.py` usando la GPU.
   - Estado (F1 de cada corrida, qué cambio quedó, mejor configuración): `resultados/rnn/birnn_estado.json`.
   - `--prueba`: 2 % de train, 1 época, todas las corridas, prefijo `prueba_`.
-- `scripts/correr_birnn_reg.py`: segunda cadena (B8–B9), parte de B6b con la misma lógica; log en
+- `experimentos/correr_birnn_reg.py`: segunda cadena (B8–B9), parte de B6b con la misma lógica; log en
   `resultados/rnn/birnn_reg_log.txt`, estado en `resultados/rnn/birnn_reg_estado.json`.
 - B7 no está en la cadena: se corre a mano al final.

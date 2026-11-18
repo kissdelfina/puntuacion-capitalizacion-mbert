@@ -1,17 +1,11 @@
-"""Nivel 1 del dataset: texto limpio partido en oraciones, un documento por línea (JSONL).
+"""Nivel 1 del dataset: texto limpio partido en oraciones, un documento por línea.
 
-    python scripts/limpiar.py                      # todos los corpus
-    python scripts/limpiar.py --corpus TED ln      # algunos
-    python scripts/limpiar.py --escala 0.01        # prueba rápida (1 % del tamaño)
+    uv run python scripts/limpiar.py                    # todos los corpus
+    uv run python scripts/limpiar.py --corpus TED ln    # algunos
+    uv run python scripts/limpiar.py --escala 0.01      # prueba rápida
 
-Salida en data/processed/limpio/:
-    {corpus}.jsonl  -> {"doc_id", "corpus", "grupo", "oraciones": [...]}
-                       `grupo` es la unidad de división train/val/test (ver docs/plan_datos.md)
-    resumen_{corpus}.json -> conteos (documentos, oraciones, palabras, descartes por paso)
-    os_bloques.tsv  -> índice de bloques de OpenSubtitles (offset, huellas, ya vistas, conservado), de la pasada
-                       previa de duplicados; si ya existe para el mismo archivo crudo se reusa
-
-Los archivos de data/raw/ se leen en streaming o por posiciones al azar; nunca se cargan enteros ni se modifican.
+Escribe data/processed/limpio/{corpus}.jsonl y resumen_{corpus}.json (ver docs/plan_datos.md). Los archivos de
+data/raw/ se leen en streaming o por posiciones al azar, nunca enteros.
 """
 import argparse
 import csv
@@ -19,27 +13,19 @@ import json
 import os
 import random
 import re
-import sys
 import time
 import zlib
 from collections import Counter
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).parent))
-import filtros as F  # noqa: E402
+from tp2 import filtros as F
+from tp2.datos import FRACCION_TRAIN, PESOS, PRESUPUESTO_TRAIN, SEED
 
 RAIZ = Path(__file__).resolve().parents[1]
 RAW = RAIZ / "data" / "raw"
 SALIDA = RAIZ / "data" / "processed" / "limpio"
 
-SEED = 42
-PRESUPUESTO_TRAIN = 25_000_000   # palabras de train
-FRACCION_TRAIN = 0.7             # división 70/15/15 (por grupo, en armar_instancias.py)
 POOL = 2.0                       # se limpia el doble de lo necesario, para poder estratificar las ventanas
-# TED se usa entero y no llega al 10 % (70 % de 2,38 M = ~1,67 M de palabras de train de 25 M): lo que falta va a
-# OpenSubtitles, que es la otra fuente de preguntas.
-PESOS = {"OpenSubtitles": 0.383, "ln": 0.15, "all_wikis": 0.15, "TED": 0.067,
-         "Europarl": 0.10, "GlobalVoices": 0.10, "NewsCommentary": 0.05}
 ARCHIVOS = {"OpenSubtitles": "OpenSubtitles2018.txt", "ln": "ln.txt", "all_wikis": "all_wikis.txt",
             "TED": "TED.txt", "Europarl": "Europarl.txt", "GlobalVoices": "GlobalVoices.txt",
             "NewsCommentary": "NewsCommentary11.txt"}

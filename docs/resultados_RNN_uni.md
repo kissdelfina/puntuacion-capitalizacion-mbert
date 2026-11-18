@@ -3,6 +3,9 @@
 Plan: `docs/plan_RNN_uni.md`. Código: `scripts/rnn.py` y `scripts/graficar_rnn.py`. Datos: `instancias-v2`. Evaluación: F1
 macro a nivel palabra sobre el conjunto común de val (203 mil palabras). Historial completo: `resultados/rnn/`.
 
+Salvo la corrida 0, estas corridas usaron `ReduceLROnPlateau` (el lr baja a la mitad si val no mejora), que se sacó de `scripts/rnn.py` el 18/11.
+Para reproducirlas hay que usar el código del commit `8046a17`.
+
 ## Corrida 0 — learning rate
 
 LSTM 1×256, k = 0, α = 0, 3 épocas, sin early stopping ni plateau. ~21 s por época (RTX 5060 Ti).

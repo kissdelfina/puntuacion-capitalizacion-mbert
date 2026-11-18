@@ -1,6 +1,7 @@
 # Cómo se entrenan las RNN y BiRNN
 
-Explicación detallada de `scripts/rnn.py`, el script que entrena todos los modelos de RNN y BiRNN. Los números de
+Explicación detallada de `scripts/rnn.py`, el script que entrena todos los modelos de RNN y BiRNN (los datos, el
+modelo y la evaluación que usa están en `src/tp2/rnn.py`: `Split`, `RNNMultitarea`, `evaluar`). Los números de
 ejemplo son del mejor modelo hasta ahora, `birnn_3capas_coma1.5_preg1.5_h512_drop04`. Los resultados de cada tanda
 están en [`experimentos_rnn.md`](experimentos_rnn.md).
 
@@ -113,7 +114,7 @@ de unidades puntuales y overfittee menos. Con `--dropout 0.4`:
 - **Cómo:** cada número de la salida (cada unidad, en cada token, en cada ventana) se pone en 0 con probabilidad 0,4,
   con una máscara nueva en cada batch. Los que quedan se multiplican por 1 / 0,6 para que el valor esperado no
   cambie. Por eso al evaluar no hay que reescalar nada.
-- **Al evaluar:** `modelo.eval()` lo apaga. Las predicciones de val, test y la demo usan la red entera y son
+- **Al evaluar:** `modelo.eval()` lo apaga. Las predicciones de val y test usan la red entera y son
   deterministas.
 
 Efecto medido (tanda 7): con h 512, pasar de dropout 0,2 a 0,4 bajó el F1 de train en la época 15 de 0,937 a
@@ -145,7 +146,7 @@ pérdida = λ_ini · L_ini + λ_fin · L_fin + λ_cap · L_cap
 |---|---|
 | Optimizador | AdamW, lr 1e-3, weight decay 1e-4 (sobre todos los parámetros entrenables) |
 | Recorte de gradiente | norma global 1,0 (`clip_grad_norm_`), contra los picos típicos de las LSTM |
-| Épocas | 15 fijas, sin early stopping (`--paciencia 0`) y sin bajar el lr (`--sin-plateau`) |
+| Épocas | 15 fijas, sin early stopping (`--paciencia 0`) y con lr fijo |
 | Semilla | 2026 (inicialización con `torch.manual_seed`, orden de los batches con `np.random.default_rng`) |
 
 Cada paso: armar el batch → forward → pérdida → `backward` → recorte → `step`. Las 15 épocas se corren completas y
@@ -197,9 +198,8 @@ En la RTX 3090, con h 512, cada época tarda ~2,9 min: ~2,5 min de entrenamiento
   adelante. Vale 0 en todas las tandas de `experimentos_rnn.md`.
 - `--proyeccion`: capa lineal + LayerNorm antes de la LSTM.
 - `--cabezas mlp`: cabezas con una capa oculta en vez de lineales.
-- `--celda gru`: GRU en vez de LSTM.
 - `--alfa`: pesos de clase automáticos, (1/frecuencia)^alfa.
-- `--paciencia`, sin `--sin-plateau`: early stopping y bajar el lr a la mitad si val no mejora.
+- `--paciencia`: early stopping si val no mejora en esa cantidad de épocas.
 
 Las corridas B0–B6 de la bidireccional, de antes de estas tandas, sí usaron algunas de estas opciones. Sus resultados
 están en `docs/resultados_biRNN.md`.

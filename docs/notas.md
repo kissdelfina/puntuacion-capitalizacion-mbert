@@ -27,6 +27,22 @@ decidido sobre los datos (corpus, filtros, duplicados, división, instancias, ma
   - póster en PDF (dataset, arquitecturas, resultados, discusión). Preguntas sugeridas: ¿conviene compartir
     pesos entre tareas? ¿Qué clase le costó más a qué modelo?
 
+## Cómo se evalúa (src/tp2/metricas.py)
+
+- Todo por palabra. En la RNN, `¿` sale del primer token de la palabra y el signo final del último (ahí están las
+  etiquetas); la capitalización sale del último token en la unidireccional y del promedio de todos en la
+  bidireccional (`rnn.regla_cap`).
+- F1 macro por tarea con las clases fijas: `ini` 2, `fin` 4, `cap` 4. Una clase que no aparece ni en la verdad ni en
+  la predicción (pasa en subconjuntos chicos, por ejemplo un corpus sin `¿`) queda afuera del promedio en vez de
+  contar como 0 (`zero_division=nan`). Sobre val o test completos da lo mismo que `average="macro"`.
+- El promedio de los tres F1 sirve para ordenar modelos; en el póster van los tres.
+- La predicción es el argmax de las probabilidades, sin corregir priors (corregirlos empeoraba el F1 macro). Si se
+  usan umbrales por clase, se eligen en una parte de val y se reportan en la otra.
+- Conjunto común: las palabras de `data/processed/rf/val_palabras.parquet` (1 de cada 50 de val, ~203 mil). El RF se
+  evalúa ahí; la RNN predice las ventanas completas y se queda con esas palabras (`rnn.indices_muestra_rf`). Desde el
+  14/11 la RNN también se evalúa en todo val. Test no se mira hasta el final.
+- `registrar` agrega una fila por modelo a `resultados/modelos.csv`.
+
 ## Ya verificado
 
 - El etiquetado a nivel token reproduce **exactamente** el CSV de ejemplo de la consigna (IDs incluidos), y
@@ -53,7 +69,7 @@ decidido sobre los datos (corpus, filtros, duplicados, división, instancias, ma
 ### Puntuación
 
 - **`:` y `;`.** Hoy no llevan etiqueta y quedan así por ahora: no hay problema en que aparezcan dentro de una frase.
-  El texto limpio los conserva, así que cambiarlos después es tocar `MAPEO` en `scripts/etiquetas.py`. Dato para
+  El texto limpio los conserva, así que cambiarlos después es tocar `MAPEO` en `src/tp2/etiquetas.py`. Dato para
   decidir: `:` es frecuente en GlobalVoices (9,4 cada 1000 palabras; 8,8 % de sus líneas terminan en `:`).
 - **`¡…!` → `.`** hace que las exclamaciones cuenten como oraciones normales. Revisar con los resultados.
 
@@ -90,4 +106,4 @@ Ya resuelto: los puntos dentro de las palabras (siglas, abreviaturas, números; 
 - **CPU local** (i5-1235U, 24 GB, sin GPU): LSTM de 128 ≈ 24–39 mil tokens/s entrenando; BiLSTM de 256 ≈
   6,5–8 mil. Una época con ~1 M de líneas tardaría entre ~20 min y ~1,5 h. Local sirve para depurar y para
   experimentos con subconjuntos; los entrenamientos completos, en Colab con GPU.
-- **Entorno**: Python 3.14, torch 2.12 (CPU), transformers 5.22, `ftfy` (lo usa `scripts/filtros.py`).
+- **Entorno**: Python 3.14, torch 2.12 (CPU), transformers 5.22, `ftfy` (lo usa `src/tp2/filtros.py`).

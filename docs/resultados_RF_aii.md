@@ -1,8 +1,8 @@
 # TP II — Resultados del modelo a.ii: Random Forest con atributos a mano
 
 Plan: `docs/plan_RF_aii.md`. Código: `scripts/rf.py --modelo a.ii` (todas las corridas: `scripts/correr_rf.py
---modelo a.ii`), `scripts/atributos.py` y `scripts/barrido_rf.py`. Datos: el dataset del RF
-(`scripts/armar_rf.py`, las mismas filas que a.i). Evaluación: F1 macro a nivel palabra con `scripts/metricas.py`,
+--modelo a.ii`), `src/tp2/atributos.py` y `src/tp2/barrido_rf.py`. Datos: el dataset del RF
+(`scripts/armar_rf.py`, las mismas filas que a.i). Evaluación: F1 macro a nivel palabra con `src/tp2/metricas.py`,
 sobre el conjunto común de val (203.287 palabras). Artefactos de cada corrida: `resultados/rf_aii/`.
 
 ## Resumen
@@ -35,7 +35,7 @@ exactamente el costo de sacarlo si el grupo decide que no corresponde usarlo.
 
 ## Búsqueda de hiperparámetros: no cambia casi nada
 
-Protocolo común con a.i (`scripts/barrido_rf.py`, detalle y resultados de los dos modelos en `docs/barrido_RF.md`): 21
+Protocolo común con a.i (`src/tp2/barrido_rf.py`, detalle y resultados de los dos modelos en `docs/barrido_RF.md`): 21
 candidatos en 100 mil palabras, los 3 mejores de cada tarea más la base reentrenados con las 500 mil, gana el mejor
 F1 en val.
 

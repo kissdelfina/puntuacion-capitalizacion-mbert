@@ -61,7 +61,7 @@ ln. Para decidir hay que mirar la validación por corpus (ver División).
 
 ## Filtros de limpieza
 
-Todos los filtros están en `scripts/filtros.py`. Probados sobre 200.000 líneas de OpenSubtitles, conservan el 97 %
+Todos los filtros están en `src/tp2/filtros.py`. Probados sobre 200.000 líneas de OpenSubtitles, conservan el 97 %
 (194.046 líneas) y unen 1.192 oraciones partidas (`notebooks/filtros_opensubtitles.ipynb`).
 
 **Comunes a todos los corpus**
@@ -356,7 +356,7 @@ Todo `data/` va en `.gitignore`: se regenera con los scripts y las semillas del 
 - [x] Filtros propios de ln y de prosa en general
 - [ ] Etiquetas de orador en TED con mayúscula y minúscula (`Sasa Vicinic: Es un gran video`): hoy quedan
 - [ ] Marcas de orador en Europarl (`Verts/ALE. -`)
-- [ ] Pasar el notebook de TED a `scripts/filtros.py`
+- [ ] Pasar el notebook de TED a `src/tp2/filtros.py`
 - [x] Agregar `data/` al `.gitignore`
 - [ ] Revisar las "palabras raras" (pendiente desde antes)
 - [ ] Ajustar los pesos por corpus con la validación por corpus
