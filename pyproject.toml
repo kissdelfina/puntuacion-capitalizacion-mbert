@@ -2,7 +2,7 @@
 name = "tp2-puntuacion"
 version = "0.1.0"
 description = "TP II de Aprendizaje Automático: puntuación y capitalización en español con embeddings estáticos de mBERT"
-readme = "CLAUDE.md"
+readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     # datos y limpieza (scripts/limpiar.py, filtros.py, armar_instancias.py)
