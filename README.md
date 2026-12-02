@@ -1,5 +1,7 @@
 # Restauración de puntuación y capitalización en español con embeddings de mBERT
 
+**[Probá la demo →](https://devbox.tail2005f1.ts.net/)** escribí una frase sin signos ni mayúsculas y el modelo la puntúa. (La demo corre en una máquina del grupo y puede no estar disponible siempre.)
+
 Dado un texto en minúscula y sin signos, el modelo predice para cada palabra:
 
 - **puntuación inicial**: nada o `¿`
